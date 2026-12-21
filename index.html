@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -39,9 +40,15 @@ details[id^=seance-]{scroll-margin-top:16px}
 .progress-note{margin:4px 0 0}.progress-empty{margin:12px 0 0}
 .progress-filters,.progress-dates-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .progress-filters label,.progress-dates label{display:grid;gap:4px;min-width:0}
-.progress-filters select,.progress-dates input{min-width:0;padding-inline:6px;color:var(--ink);font-size:clamp(.8rem,3.6vw,.9rem)}
+.progress-filters select,.progress-filters input,.progress-dates input{min-width:0;padding-inline:8px;color:var(--ink);font-size:clamp(.8rem,3.6vw,.9rem)}
 .progress-dates-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
 .progress-dates-actions button{flex:none}.progress-dates-error{margin:8px 0 0;color:var(--PULL)}
+.ex-search-wrap{position:relative}
+.ex-search-list{position:absolute;left:0;right:0;top:100%;margin-top:4px;max-height:220px;overflow-y:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);z-index:40;display:none}
+.ex-search-list.open{display:block}
+.ex-search-item{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:10px 12px;min-height:42px;font-weight:500}
+.ex-search-item:last-child{border-bottom:0}
+.ex-search-item:hover,.ex-search-item.active{background:var(--bg);font-weight:600}
 .calendar-toggle{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;padding:7px 10px}
 .calendar-toggle svg{width:16px;height:16px}.calendar-toggle[aria-pressed=true]{background:var(--bg);border-color:var(--ink)}
 .history-header h1{font-size:clamp(1.65rem,8vw,2.2rem)}
@@ -103,6 +110,9 @@ body.has-dock-both main{padding-bottom:215px}
 .wheel-hl{position:absolute;left:50%;transform:translateX(-50%);top:44px;width:240px;height:44px;border-top:2px solid var(--line);border-bottom:2px solid var(--line);pointer-events:none}
 .wheel-presets{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0 12px}
 .wheel-presets button{min-height:34px;padding:4px 10px;font-size:.82rem;border-radius:999px}
+.alert-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:10px 0 12px}
+.alert-modes button{min-height:38px;padding:6px 8px;font-size:.82rem;border-radius:10px}
+.alert-modes button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.chips button{flex:1 0 auto}.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 body.seance{--PUSH:#000}body.seance .go{box-shadow:0 0 0 1px var(--line)}body.seance #sn{color:var(--ink)!important}
 </style></head><body><main id="app"></main><div id="dock"></div><nav id="nav"></nav>
@@ -1806,12 +1816,14 @@ function currentWeekId(){const x=new Date(today()+'T12:00Z');x.setUTCDate(x.getU
 function poids(){const m={};all().forEach(s=>{if(s.bw)m[s.d]=s.bw});Object.values(data).filter(s=>s.p).forEach(s=>{if(s.del)delete m[s.d];else m[s.d]=s.bw});return Object.entries(m).sort()}
 
 let db,col,data={},view='home',draft=null,sel='',msg='',status='Enregistré sur ce téléphone',calendarOpen=false,calendarMonth=today().slice(0,7),progressMode='both',progressType='';
-let progressPeriod='all',progressDates={start:'',end:''};
+let progressPeriod='all',progressDates={start:'',end:''},progressExNames=[];
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){msg='Impossible d’enregistrer sur ce téléphone.'}};
 let mine=load('carnet',{});draft=load('brouillon',null);
 let templates=load('modeles',{});
 let restTimes=load('repos',{}); // { 'Nom exercice': secondes }
+let alertMode=load('alerte_minuteur','both'); // 'none' | 'vibrate' | 'sound' | 'both'
+const ALERT_MODES=[['none','🔇 Aucun'],['vibrate','📳 Vibreur'],['sound','🔊 Son'],['both','🔔 Les deux']];
 const DEFAULT_REST=90;
 const getRest=n=>Number.isFinite(restTimes[name(n)])?restTimes[name(n)]:DEFAULT_REST;
 const setRest=(n,sec)=>{restTimes[name(n)]=Math.max(15,Math.min(600,sec));store('repos',restTimes)};
@@ -1831,10 +1843,7 @@ function saveTemplate(v,t,exList){
  store('modeles',templates);
 }
 
-/* Récupère la liste des exercices à proposer pour une séance donnée :
-   1. Le modèle enregistré si l'utilisateur a déjà validé/modifié cette séance
-   2. Sinon la dernière séance faite
-   3. Sinon la règle DEFAULT_TEMPLATES fournie */
+/* Récupère la liste des exercices à proposer pour une séance donnée */
 function getTemplate(v){
  const def=DEFAULT_TEMPLATES[v];
  const saved=templates[v];
@@ -1881,7 +1890,7 @@ function checkWeekRollover(){
  const nowId=currentWeekId();
  if(nowId!==lastWeekChecked){
   lastWeekChecked=nowId;
-  week(); // réinitialise automatiquement la semaine dans localStorage
+  week();
   if(view=='home')render();
  }
 }
@@ -1891,29 +1900,32 @@ const MOTS=['Hello mi amor ❤️☀️😘','Sbah lkhir le plus fort 🌞💪�
 const mot=()=>MOTS[Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5)%MOTS.length];
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkWeekRollover();if(view=='home')render()}});
 
-
 function beepDone(){
+ if(alertMode==='sound'||alertMode==='both'){
+  try{
+   const ctx=new (window.AudioContext||window.webkitAudioContext)();
+   [880,1174,1320].forEach((freq,i)=>{
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.connect(g);g.connect(ctx.destination);
+    o.frequency.value=freq;o.type='sine';
+    g.gain.setValueAtTime(0.001,ctx.currentTime+i*0.18);
+    g.gain.exponentialRampToValueAtTime(0.25,ctx.currentTime+i*0.18+0.02);
+    g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+i*0.18+0.16);
+    o.start(ctx.currentTime+i*0.18);o.stop(ctx.currentTime+i*0.18+0.17);
+   });
+  }catch(e){}
+ }
+ if(alertMode==='vibrate'||alertMode==='both'){
+  try{navigator.vibrate&&navigator.vibrate([200,100,200,100,300])}catch(e){}
+ }
  try{
-  const ctx=new (window.AudioContext||window.webkitAudioContext)();
-  [880,1174,1320].forEach((freq,i)=>{
-   const o=ctx.createOscillator(),g=ctx.createGain();
-   o.connect(g);g.connect(ctx.destination);
-   o.frequency.value=freq;o.type='sine';
-   g.gain.setValueAtTime(0.001,ctx.currentTime+i*0.18);
-   g.gain.exponentialRampToValueAtTime(0.25,ctx.currentTime+i*0.18+0.02);
-   g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+i*0.18+0.16);
-   o.start(ctx.currentTime+i*0.18);o.stop(ctx.currentTime+i*0.18+0.17);
-  });
- }catch(e){}
- try{navigator.vibrate&&navigator.vibrate([200,100,200,100,300])}catch(e){}
- try{
-  if('Notification' in window && Notification.permission==='granted'){
+  if(alertMode!=='none'&&'Notification' in window && Notification.permission==='granted'){
    new Notification('Fin de pause ! 💪',{body:(timer.exName?timer.exName+' : ':'')+'C’est reparti pour la prochaine série !'});
   }
  }catch(e){}
 }
 function startRestTimer(exName,dur){
- if('Notification' in window && Notification.permission==='default'){
+ if(alertMode!=='none'&&'Notification' in window && Notification.permission==='default'){
   try{Notification.requestPermission()}catch(e){}
  }
  const d=Number.isFinite(dur)?dur:getRest(exName);
@@ -1953,7 +1965,7 @@ function renderDock(){
   }else if(timer.active){
    html+=`<div class="timer-bar running" style="--t:${tColor}"><div class="timer-info"><span id="timer-clock" class="timer-clock">${fmtTime((timer.endAt-Date.now())/1000)}</span><span class="timer-label">Repos${timer.exName?' · '+esc(timer.exName):''}</span></div><div class="timer-actions"><button type="button" data-a="timer-add30">+30s</button><button type="button" data-a="timer-stop">Stop</button></div></div>`;
   }else{
-   html+=`<div class="timer-bar" style="--t:${tColor}"><div class="timer-info"><span class="timer-clock">${fmtTime(getRest(timer.exName||draft?.ex?.[0]?.n||''))}</span><span class="timer-label">Minuteur de repos</span></div><div class="timer-actions"><button type="button" data-a="wheel-open" data-ex="${esc(timer.exName||draft?.ex?.[0]?.n||'')}">⏱ Régler</button><button type="button" data-a="timer-start">▶ Lancer</button></div></div>`;
+   html+=`<div class="timer-bar" style="--t:${tColor}"><div class="timer-info"><span class="timer-clock">${fmtTime(getRest(timer.exName||draft?.ex?.[0]?.n||''))}</span><span class="timer-label">Minuteur</span></div><div class="timer-actions"><button type="button" data-a="wheel-open" data-ex="${esc(timer.exName||draft?.ex?.[0]?.n||'')}">⏱ Régler</button><button type="button" data-a="timer-start">▶ Lancer</button></div></div>`;
   }
  }
  dock.innerHTML=html;
@@ -1981,6 +1993,10 @@ function openWheel(exName,idx){
   `</div>`+
   `<div class="wheel-presets">`+
    [60,90,120,150,180].map(v=>`<button type="button" data-a="wheel-preset" data-v="${v}">${fmtTime(v)}</button>`).join('')+
+  `</div>`+
+  `<p class="m" style="margin:6px 0 4px;text-align:center">Alerte fin de pause</p>`+
+  `<div class="alert-modes" role="group" aria-label="Type d’alerte du minuteur">`+
+   ALERT_MODES.map(([val,label])=>`<button type="button" data-a="alert-mode" data-v="${val}" aria-pressed="${alertMode===val}">${label}</button>`).join('')+
   `</div>`+
   `<div class="row"><button type="button" data-a="wheel-cancel">Annuler</button><button type="button" data-a="wheel-save" style="background:var(--PUSH);color:#fff;border-color:var(--PUSH)">Valider</button></div>`+
  `</div>`;
@@ -2034,9 +2050,21 @@ function progressBounds(){
  first.setUTCDate(first.getUTCDate()-Number(progressPeriod)+1);
  return {start:first.toISOString().slice(0,10),end}
 }
+function updateExSuggestions(q){
+ const list=$('ex-search-list');if(!list)return;
+ const query=(q||'').trim().toLowerCase();
+ const matches=query?progressExNames.filter(n=>n.toLowerCase().includes(query)):progressExNames;
+ if(!matches.length){
+  list.innerHTML=`<div class="m" style="padding:10px 12px">Aucun exercice trouvé.</div>`;
+ }else{
+  list.innerHTML=matches.slice(0,30).map(n=>`<button type="button" class="ex-search-item${n===sel?' active':''}" data-a="pick-ex" data-v="${esc(n)}">${esc(n)}</button>`).join('');
+ }
+ list.classList.add('open');
+}
 function progressFilters(names){
+ progressExNames=names;
  const periods=[['all','Tout l’historique'],['30','30 derniers jours'],['90','90 derniers jours'],['custom','Personnalisée']];
- return `<div class="progress-filters"><label class="m">Exercice<select id="sel">${names.map(n=>`<option ${n==sel?'selected':''}>${esc(n)}</option>`).join('')}</select></label><label class="m">Période<select id="progress-period">${periods.map(([value,label])=>`<option value="${value}" ${value===progressPeriod?'selected':''}>${label}</option>`).join('')}</select></label></div>`+
+ return `<div class="progress-filters"><label class="m">Exercice<div class="ex-search-wrap"><input id="sel-search" type="search" autocomplete="off" placeholder="Rechercher…" value="${esc(sel)}" aria-label="Rechercher un exercice" aria-autocomplete="list" aria-controls="ex-search-list"><div id="ex-search-list" class="ex-search-list" role="listbox"></div></div></label><label class="m">Période<select id="progress-period">${periods.map(([value,label])=>`<option value="${value}" ${value===progressPeriod?'selected':''}>${label}</option>`).join('')}</select></label></div>`+
   (progressPeriod==='custom'?`<form id="progress-dates" class="c progress-dates"><div class="progress-dates-fields"><label class="m">Date de début<input id="progress-start" type="date" max="9999-12-31" value="${esc(progressDates.start)}"></label><label class="m">Date de fin<input id="progress-end" type="date" max="9999-12-31" value="${esc(progressDates.end)}" aria-describedby="progress-dates-error"></label></div><div class="progress-dates-actions"><span class="m">Tu peux laisser une date vide.</span><button id="progress-apply" type="submit">Appliquer</button></div><p id="progress-dates-error" class="m progress-dates-error" role="alert" hidden></p></form>`:'')
 }
 function progressChart(points,hasPeriod){
@@ -2078,7 +2106,6 @@ function render(top){
  if(view=='home'){
   const w=week(),l=all(),ti=(new Date().getDay()+6)%7,names=[...new Set([...ORDER,...Object.keys(templates),...l.map(variant)])];
   h=`<h1 style="font-size:1.9rem;line-height:1.2">${mot()}</h1>`;
-  /* Bouton Reprendre déplacé dans le dock persistant au-dessus du menu */
   h+=w.days.map((j,i)=>{
    const x=new Date(w.id+'T12:00Z');x.setUTCDate(x.getUTCDate()+i);
    const date=x.toISOString().slice(0,10);
@@ -2135,7 +2162,7 @@ function render(top){
  }
  if(view=='poids'){
   const l=poids(),ys=l.map(x=>x[1]),lo=Math.min(...ys),hi=Math.max(...ys),X=i=>l.length<2?160:12+i*296/(l.length-1),Y=y=>hi==lo?70:120-(y-lo)*100/(hi-lo),long=d=>new Date(d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
-  h=`<h1>Poids ⚖️</h1><div class="c"><div class="m">Pesée du matin</div><div class="row"><input type="date" id="pd" aria-label="Date" value="${today()}"><input id="pk" inputmode="decimal" aria-label="Poids en kg" placeholder="kg"></div><div class="row"><button data-a="pesee">Enregistrer mon poids</button></div></div>`+
+  h=`<h1>Poids</h1><div class="c"><div class="m">Pesée du matin</div><div class="row"><input type="date" id="pd" aria-label="Date" value="${today()}"><input id="pk" inputmode="decimal" aria-label="Poids en kg" placeholder="kg"></div><div class="row"><button data-a="pesee">Enregistrer mon poids</button></div></div>`+
   (l.length?`<div class="c"><svg viewBox="0 0 320 140"><polyline fill="none" stroke="var(--LEGS)" stroke-width="3" points="${l.map((x,i)=>X(i)+','+Y(x[1])).join(' ')}"/>${l.map(([d,k],i)=>`<circle cx="${X(i)}" cy="${Y(k)}" r="4" fill="var(--LEGS)"/><circle cx="${X(i)}" cy="${Y(k)}" r="9" fill="transparent" stroke="transparent" data-tip="${long(d)} : ${fr(k)} kg"/>`).join('')}</svg><div id="tip" role="status" style="font-weight:600;min-height:1.5em">Survole ou touche un point</div></div>`:'<p class="m">Ajoute ta première pesée.</p>')+
   [...l].reverse().map(([d,k])=>`<div class="c row" style="align-items:center"><span>${long(d)}</span><b>${fr(k)} kg</b><button data-a="delp" data-v="${d}">Supprimer</button></div>`).join('')
  }
@@ -2191,15 +2218,27 @@ const endDrag=()=>{
 document.addEventListener('pointerup',endDrag);
 document.addEventListener('pointercancel',endDrag);
 
-document.addEventListener('input',e=>{const d=e.target.dataset;if(!d.k)return;const x=draft.ex[d.i];d.k=='note'?x.note=e.target.value:d.k=='n'?x.n=e.target.value:x.sets[d.j][d.k]=e.target.value;save()});
 document.addEventListener('input',e=>{
+ const d=e.target.dataset;
+ if(d.k){const x=draft.ex[d.i];d.k=='note'?x.note=e.target.value:d.k=='n'?x.n=e.target.value:x.sets[d.j][d.k]=e.target.value;save();return}
  if(e.target.id=='sn'){draft.v=e.target.value;save()}
  if(e.target.id=='dd'){draft.d=e.target.value;save()}
+ if(e.target.id=='sel-search'){updateExSuggestions(e.target.value)}
+});
+document.addEventListener('focusin',e=>{
+ if(e.target.id==='sel-search'){
+  e.target.select();
+  updateExSuggestions('');
+ }
+});
+document.addEventListener('focusout',e=>{
+ if(e.target.id==='sel-search'){
+  setTimeout(()=>{const list=$('ex-search-list');if(list)list.classList.remove('open');},150);
+ }
 });
 document.addEventListener('change',e=>{const t=e.target;
  if(t.dataset.day){const w=week();w.days[t.dataset.day].v=t.value;store('semaine',w);render()}
  if(t.dataset.k=='n')setTimeout(()=>{if(view=='go'&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName))render()},300);
- if(t.id=='sel'){sel=t.value;render();$('sel').focus()}
  if(t.id=='progress-period'){progressPeriod=t.value;render();$('progress-period').focus()}
 });
 document.addEventListener('submit',e=>{
@@ -2217,6 +2256,12 @@ document.addEventListener('click',async e=>{
  if(['drop','del','delp','rm'].includes(a)&&!b.dataset.ok){b.dataset.ok=1;b.textContent='Toucher encore pour confirmer';return}
  if(a=='start'){if(draft){msg='Termine ou abandonne d’abord la séance en cours (bouton Reprendre).';return render(true)}return start(v,d)}
  if(a=='nav'){view=v;return render(true)}
+ if(a=='pick-ex'){sel=v;return render()}
+ if(a=='alert-mode'){
+  alertMode=v;store('alerte_minuteur',alertMode);
+  document.querySelectorAll('.alert-modes button').forEach(btn=>btn.setAttribute('aria-pressed',btn.dataset.v===alertMode));
+  return;
+ }
  if(a=='session'){
   e.preventDefault();return openHistorySessions([b.getAttribute('href').slice(1)])
  }
@@ -2268,7 +2313,6 @@ document.addEventListener('click',async e=>{
   if(!ex.length){msg='Note au moins les reps d’une série avant de terminer.';return render(true)}
   const old=draft.edit,s={d:draft.d||(old?data[old].d:today()),t:draft.t,ex};if(draft.bw)s.bw=draft.bw;if(draft.v.trim())s.name=draft.v.trim();
   if(old&&key(s)!=old){if(data[key(s)]&&!data[key(s)].del){msg='Il existe déjà une séance de ce type à cette date.';return render(true)}await put({...data[old],del:1})}
-  /* Enregistre automatiquement l'ordre et la liste des exercices comme nouveau modèle pour les semaines suivantes */
   const modelName=s.name||variant(s);
   saveTemplate(modelName,s.t,draft.ex.filter(x=>x.n.trim()).map(x=>x.n));
   draft=null;view=old?'hist':'home';msg=old?'Modifications enregistrées (modèle mis à jour).':'Séance enregistrée et modèle mis à jour. Bien joué.';save();await put(s);return render(true)
