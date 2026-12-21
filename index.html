@@ -6,9 +6,9 @@
 <meta name="claude:search" content="Un carnet d’entraînement de musculation pour téléphone. On note ses séries, on revoit la dernière performance de chaque exercice et on suit sa progression en graphique. Il permet aussi d’importer des notes de séances.">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eceef1;--card:#fff;--ink:#14171c;--mut:#626a76;--line:#d9dde3;--PUSH:#1f5fd1;--PULL:#c92f36;--LEGS:#14804a;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101318;--card:#1b2028;--ink:#f0f2f5;--mut:#9aa3b0;--line:#2d343f;--PUSH:#4a86ee;--PULL:#e8555b;--LEGS:#2fae6c;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#101318;--card:#1b2028;--ink:#f0f2f5;--mut:#9aa3b0;--line:#2d343f;--PUSH:#4a86ee;--PULL:#e8555b;--LEGS:#2fae6c;color-scheme:dark}
+:root{--bg:#eceef1;--card:#fff;--ink:#14171c;--mut:#626a76;--line:#d9dde3;--PUSH:#c92f36;--PULL:#d96b00;--LEGS:#c99700;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101318;--card:#1b2028;--ink:#f0f2f5;--mut:#9aa3b0;--line:#2d343f;--PUSH:#e8555b;--PULL:#f58a24;--LEGS:#f0c419;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#101318;--card:#1b2028;--ink:#f0f2f5;--mut:#9aa3b0;--line:#2d343f;--PUSH:#e8555b;--PULL:#f58a24;--LEGS:#f0c419;color-scheme:dark}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Barlow,system-ui,sans-serif}
 main{max-width:520px;margin:auto;padding:16px 16px 90px}
 h1,h2,h3,.n{font-family:'Barlow Condensed','Arial Narrow',sans-serif;margin:0}h1{font-size:2.2rem}h3{font-size:1.35rem}
@@ -75,7 +75,7 @@ details[id^=seance-]{scroll-margin-top:16px}
 .ex-body.collapsed{display:none}
 .done-badge{display:inline-flex;align-items:center;gap:4px;font-size:.82rem;font-weight:600;color:var(--LEGS)}
 .go-done{background:var(--bg) !important;color:var(--ink) !important;border:2px solid var(--LEGS) !important}
-/* Barre fixe au-dessus du menu (Reprendre la séance + Minuteur) */
+/* Barre fixe au-dessus du menu (Reprendre la séance + Chronomètre) */
 #dock{position:fixed;left:0;right:0;bottom:calc(57px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;flex-direction:column;gap:0;max-width:520px;margin:auto;pointer-events:none}
 #dock:empty{display:none}
 #dock>*{pointer-events:auto}
@@ -110,11 +110,8 @@ body.has-dock-both main{padding-bottom:215px}
 .wheel-hl{position:absolute;left:50%;transform:translateX(-50%);top:44px;width:240px;height:44px;border-top:2px solid var(--line);border-bottom:2px solid var(--line);pointer-events:none}
 .wheel-presets{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0 12px}
 .wheel-presets button{min-height:34px;padding:4px 10px;font-size:.82rem;border-radius:999px}
-.alert-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:10px 0 12px}
-.alert-modes button{min-height:38px;padding:6px 8px;font-size:.82rem;border-radius:10px}
-.alert-modes button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.chips button{flex:1 0 auto}.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-body.seance{--PUSH:#000}body.seance .go{box-shadow:0 0 0 1px var(--line)}body.seance #sn{color:var(--ink)!important}
+body.seance .go{box-shadow:0 0 0 1px var(--line)}body.seance #sn{color:var(--ink)!important}
 </style></head><body><main id="app"></main><div id="dock"></div><nav id="nav"></nav>
 <script>
 const SEED=`31-08-25 (pecs biceps)
@@ -1821,14 +1818,12 @@ const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){re
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){msg='Impossible d’enregistrer sur ce téléphone.'}};
 let mine=load('carnet',{});draft=load('brouillon',null);
 let templates=load('modeles',{});
-let restTimes=load('repos',{}); // { 'Nom exercice': secondes }
-let alertMode=load('alerte_minuteur','both'); // 'none' | 'vibrate' | 'sound' | 'both'
-const ALERT_MODES=[['none','🔇 Aucun'],['vibrate','📳 Vibreur'],['sound','🔊 Son'],['both','🔔 Les deux']];
-const DEFAULT_REST=90;
+let restTimes=load('repos',{}); // { 'Nom exercice': secondes cible }
+const DEFAULT_REST=180; // 3 minutes par défaut
 const getRest=n=>Number.isFinite(restTimes[name(n)])?restTimes[name(n)]:DEFAULT_REST;
 const setRest=(n,sec)=>{restTimes[name(n)]=Math.max(15,Math.min(600,sec));store('repos',restTimes)};
-const fmtTime=sec=>{sec=Math.max(0,Math.ceil(sec));const m=Math.floor(sec/60),s=sec%60;return `${m}:${String(s).padStart(2,'0')}`};
-let timer={active:false,done:false,endAt:0,dur:DEFAULT_REST,exName:'',int:null};
+const fmtTime=sec=>{sec=Math.max(0,Math.floor(sec));const m=Math.floor(sec/60),s=sec%60;return `${m}:${String(s).padStart(2,'0')}`};
+let timer={active:false,done:false,startAt:0,dur:DEFAULT_REST,exName:'',int:null};
 let wheelState=null; // {exName, idx, m, s}
 const merge=()=>{data={};parse(SEED).forEach(s=>data[key(s)]=s);Object.assign(data,mine)};
 const all=()=>Object.values(data).filter(s=>!s.del&&!s.p).sort((a,b)=>a.d.localeCompare(b.d));
@@ -1877,7 +1872,7 @@ function start(v,dateForSession){
    const pEx=last(exName,v);
    const nSets=pEx&&pEx.sets.length?pEx.sets.length:3;
    const sets=Array.from({length:nSets},(_,idx)=>[(pEx?.sets[idx]?.[0])?fr(pEx.sets[idx][0]):'','']);
-   return {n:exName,sets,note:''};
+   return {n:exName,sets,note:'',col:true};
   })
  };
  view='go';save();render(true);
@@ -1900,54 +1895,51 @@ const MOTS=['Hello mi amor ❤️☀️😘','Sbah lkhir le plus fort 🌞💪�
 const mot=()=>MOTS[Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5)%MOTS.length];
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkWeekRollover();if(view=='home')render()}});
 
-function beepDone(){
- if(alertMode==='sound'||alertMode==='both'){
-  try{
-   const ctx=new (window.AudioContext||window.webkitAudioContext)();
-   [880,1174,1320].forEach((freq,i)=>{
-    const o=ctx.createOscillator(),g=ctx.createGain();
-    o.connect(g);g.connect(ctx.destination);
-    o.frequency.value=freq;o.type='sine';
-    g.gain.setValueAtTime(0.001,ctx.currentTime+i*0.18);
-    g.gain.exponentialRampToValueAtTime(0.25,ctx.currentTime+i*0.18+0.02);
-    g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+i*0.18+0.16);
-    o.start(ctx.currentTime+i*0.18);o.stop(ctx.currentTime+i*0.18+0.17);
-   });
-  }catch(e){}
- }
- if(alertMode==='vibrate'||alertMode==='both'){
-  try{navigator.vibrate&&navigator.vibrate([200,100,200,100,300])}catch(e){}
- }
+/* Alerte vibreur uniquement (sans son) + demande d'autorisation de notification si besoin */
+function vibrateDone(isTest){
+ let didVib=false;
  try{
-  if(alertMode!=='none'&&'Notification' in window && Notification.permission==='granted'){
-   new Notification('Fin de pause ! 💪',{body:(timer.exName?timer.exName+' : ':'')+'C’est reparti pour la prochaine série !'});
+  if(typeof navigator.vibrate==='function'){
+   didVib=navigator.vibrate([300,120,300,120,450]);
   }
  }catch(e){}
+ try{
+  if(!isTest && 'Notification' in window && Notification.permission==='granted'){
+   new Notification('Objectif atteint ! 💪',{
+    body:(timer.exName?timer.exName+' : ':'')+fmtTime(timer.dur)+' écoulées — c’est reparti !',
+    vibrate:[300,120,300,120,450],
+    silent:false
+   });
+  }
+ }catch(e){}
+ return {didVib};
 }
+
 function startRestTimer(exName,dur){
- if(alertMode!=='none'&&'Notification' in window && Notification.permission==='default'){
+ if('Notification' in window && Notification.permission==='default'){
   try{Notification.requestPermission()}catch(e){}
  }
  const d=Number.isFinite(dur)?dur:getRest(exName);
  if(timer.int)clearInterval(timer.int);
- timer={active:true,done:false,endAt:Date.now()+d*1000,dur:d,exName:exName||'',int:null};
+ timer={active:true,done:false,startAt:Date.now(),dur:d,exName:exName||'',int:null};
  timer.int=setInterval(()=>{
   if(!timer.active)return;
-  if(Date.now()>=timer.endAt){
+  const elapsed=(Date.now()-timer.startAt)/1000;
+  if(elapsed>=timer.dur){
    timer.active=false;timer.done=true;
    clearInterval(timer.int);timer.int=null;
-   beepDone();
+   vibrateDone(false);
    renderDock();
   }else{
    const el=$('timer-clock');
-   if(el)el.textContent=fmtTime((timer.endAt-Date.now())/1000);
+   if(el)el.textContent=fmtTime(elapsed);
   }
  },250);
  renderDock();
 }
 function stopRestTimer(){
  if(timer.int)clearInterval(timer.int);
- timer={active:false,done:false,endAt:0,dur:DEFAULT_REST,exName:'',int:null};
+ timer={active:false,done:false,startAt:0,dur:DEFAULT_REST,exName:'',int:null};
  renderDock();
 }
 function renderDock(){
@@ -1960,12 +1952,14 @@ function renderDock(){
  const showTimer=Boolean(timer.active || timer.done || view==='go');
  if(showTimer){
   const tColor=draft?`var(--${draft.t})`:'var(--PUSH)';
+  const currentEx=timer.exName||draft?.ex?.[0]?.n||'';
   if(timer.done){
-   html+=`<div class="timer-bar done" role="alert"><div class="timer-info"><span class="timer-clock">0:00</span><span class="timer-label">Fin de pause${timer.exName?' · '+esc(timer.exName):''} !</span></div><div class="timer-actions"><button type="button" data-a="timer-replay">Relancer</button><button type="button" data-a="timer-stop">OK</button></div></div>`;
+   html+=`<div class="timer-bar done" role="alert"><div class="timer-info"><span class="timer-clock">${fmtTime(timer.dur)}</span><span class="timer-label">Repos terminé${timer.exName?' · '+esc(timer.exName):''} !</span></div><div class="timer-actions"><button type="button" data-a="timer-replay">Relancer</button><button type="button" data-a="timer-stop">OK</button></div></div>`;
   }else if(timer.active){
-   html+=`<div class="timer-bar running" style="--t:${tColor}"><div class="timer-info"><span id="timer-clock" class="timer-clock">${fmtTime((timer.endAt-Date.now())/1000)}</span><span class="timer-label">Repos${timer.exName?' · '+esc(timer.exName):''}</span></div><div class="timer-actions"><button type="button" data-a="timer-add30">+30s</button><button type="button" data-a="timer-stop">Stop</button></div></div>`;
+   const elapsed=(Date.now()-timer.startAt)/1000;
+   html+=`<div class="timer-bar running" style="--t:${tColor}"><div class="timer-info"><span id="timer-clock" class="timer-clock">${fmtTime(elapsed)}</span><span class="timer-label">/ ${fmtTime(timer.dur)}${timer.exName?' · '+esc(timer.exName):''}</span></div><div class="timer-actions"><button type="button" data-a="timer-add30">+30s cible</button><button type="button" data-a="timer-stop">Stop</button></div></div>`;
   }else{
-   html+=`<div class="timer-bar" style="--t:${tColor}"><div class="timer-info"><span class="timer-clock">${fmtTime(getRest(timer.exName||draft?.ex?.[0]?.n||''))}</span><span class="timer-label">Minuteur</span></div><div class="timer-actions"><button type="button" data-a="wheel-open" data-ex="${esc(timer.exName||draft?.ex?.[0]?.n||'')}">⏱ Régler</button><button type="button" data-a="timer-start">▶ Lancer</button></div></div>`;
+   html+=`<div class="timer-bar" style="--t:${tColor}"><div class="timer-info"><span class="timer-clock">0:00</span><span class="timer-label">Chrono (cible ${fmtTime(getRest(currentEx))})</span></div><div class="timer-actions"><button type="button" data-a="wheel-open" data-ex="${esc(currentEx)}">⏱ Régler</button><button type="button" data-a="timer-start">▶ Lancer</button></div></div>`;
   }
  }
  dock.innerHTML=html;
@@ -1981,9 +1975,9 @@ function openWheel(exName,idx){
  div.className='wheel-backdrop';
  const mins=Array.from({length:11},(_,k)=>k);
  const secs=Array.from({length:12},(_,k)=>k*5);
- div.innerHTML=`<div class="wheel-sheet" role="dialog" aria-modal="true" aria-label="Régler le temps de repos">`+
-  `<h3>Temps de repos</h3>`+
-  `<p class="m" style="text-align:center;margin:0">${exName?esc(exName):'Par défaut'}</p>`+
+ div.innerHTML=`<div class="wheel-sheet" role="dialog" aria-modal="true" aria-label="Régler l’objectif du chronomètre">`+
+  `<h3>Objectif du chrono (vibreur)</h3>`+
+  `<p class="m" style="text-align:center;margin:0">${exName?esc(exName):'Par défaut'} · part de 0:00 jusqu’à :</p>`+
   `<div class="wheel-pickers">`+
    `<div class="wheel-hl"></div>`+
    `<div id="wheel-m" class="wheel-col" aria-label="Minutes"><div class="wheel-pad"></div>${mins.map(v=>`<div class="wheel-item${v===wheelState.m?' sel':''}" data-wm="${v}">${v}</div>`).join('')}<div class="wheel-pad"></div></div>`+
@@ -1994,10 +1988,8 @@ function openWheel(exName,idx){
   `<div class="wheel-presets">`+
    [60,90,120,150,180].map(v=>`<button type="button" data-a="wheel-preset" data-v="${v}">${fmtTime(v)}</button>`).join('')+
   `</div>`+
-  `<p class="m" style="margin:6px 0 4px;text-align:center">Alerte fin de pause</p>`+
-  `<div class="alert-modes" role="group" aria-label="Type d’alerte du minuteur">`+
-   ALERT_MODES.map(([val,label])=>`<button type="button" data-a="alert-mode" data-v="${val}" aria-pressed="${alertMode===val}">${label}</button>`).join('')+
-  `</div>`+
+  `<button type="button" data-a="alert-test" style="width:100%;margin-bottom:8px;background:var(--bg)">📳 Tester le vibreur maintenant</button>`+
+  `<p id="alert-test-msg" class="m" style="text-align:center;margin:0 0 10px" hidden></p>`+
   `<div class="row"><button type="button" data-a="wheel-cancel">Annuler</button><button type="button" data-a="wheel-save" style="background:var(--PUSH);color:#fff;border-color:var(--PUSH)">Valider</button></div>`+
  `</div>`;
  document.body.appendChild(div);
@@ -2132,8 +2124,8 @@ function render(top){
    `</div>`+
    `<div class="ex-body${isCol?' collapsed':''}">`+
    `<div class="ex-meta">`+
-   `<button type="button" class="rest-pill" data-a="wheel-open" data-ex="${esc(e.n)}" data-i="${i}">⏱ Repos : ${fmtTime(getRest(e.n))}</button>`+
-   `<button type="button" class="rest-pill" data-a="timer-start-ex" data-ex="${esc(e.n)}">▶ Pause</button>`+
+   `<button type="button" class="rest-pill" data-a="wheel-open" data-ex="${esc(e.n)}" data-i="${i}">⏱ Cible : ${fmtTime(getRest(e.n))}</button>`+
+   `<button type="button" class="rest-pill" data-a="timer-start-ex" data-ex="${esc(e.n)}">▶ Chrono</button>`+
    `</div>`+
    `${p?`<div class="m" style="margin-top:6px">Comparaison avec le ${dfr(p.d)}${p.sets.length>e.sets.length?' : '+show(p.sets):''}</div>`:''}
    <div class="s m"><span></span><span>Avant</span><span>Poids (kg)</span><span>Reps</span></div>`+e.sets.map((x,j)=>`<div class="s"><span class="m">${j+1}</span><span class="m">${p?.sets[j]?show([p.sets[j]]):'–'}</span>${[0,1].map(k=>`<input inputmode="decimal" aria-label="${k?'Reps':'Poids'} série ${j+1}" data-i="${i}" data-j="${j}" data-k="${k}" value="${esc(x[k])}" placeholder="${k&&p?.sets[j]?fr(p.sets[j][1]):''}">`).join('')}</div>`).join('')+
@@ -2257,9 +2249,17 @@ document.addEventListener('click',async e=>{
  if(a=='start'){if(draft){msg='Termine ou abandonne d’abord la séance en cours (bouton Reprendre).';return render(true)}return start(v,d)}
  if(a=='nav'){view=v;return render(true)}
  if(a=='pick-ex'){sel=v;return render()}
- if(a=='alert-mode'){
-  alertMode=v;store('alerte_minuteur',alertMode);
-  document.querySelectorAll('.alert-modes button').forEach(btn=>btn.setAttribute('aria-pressed',btn.dataset.v===alertMode));
+ if(a=='alert-test'){
+  if('Notification' in window && Notification.permission==='default'){
+   try{await Notification.requestPermission()}catch(e){}
+  }
+  const r=vibrateDone(true);
+  const el=$('alert-test-msg');
+  if(el){
+   el.hidden=false;
+   if(!r.didVib)el.textContent='Vibration non supportée par ce navigateur (fréquent sur iPhone/Safari).';
+   else el.textContent='Test envoyé ! Ton téléphone devrait vibrer.';
+  }
   return;
  }
  if(a=='session'){
@@ -2270,7 +2270,7 @@ document.addEventListener('click',async e=>{
  if(a=='month'){calendarMonth=monthStart(calendarMonth,v=='prev'?-1:1).toISOString().slice(0,7);render();return $('month-'+v).focus()}
  if(a=='calendar-day')return openHistorySessions(all().filter(session=>session.d===v).reverse().map(session=>'seance-'+key(session)));
  if(a=='edit'){if(draft){msg='Termine ou abandonne d’abord la séance en cours (onglet Séance).';return render(true)}
-  const s=data[v];draft={edit:v,d:s.d,t:s.t,bw:s.bw,v:variant(s),ex:s.ex.map(x=>({n:x.n,note:com(x.note),sets:x.sets.map(([w,r])=>[w?fr(w):'',r!==''?fr(r):''])}))};view='go';save();return render(true)}
+  const s=data[v];draft={edit:v,d:s.d,t:s.t,bw:s.bw,v:variant(s),ex:s.ex.map(x=>({n:x.n,note:com(x.note),col:true,sets:x.sets.map(([w,r])=>[w?fr(w):'',r!==''?fr(r):''])}))};view='go';save();return render(true)}
  if(a=='toggle'){draft.ex[i].col=!draft.ex[i].col;save();return render()}
  if(a=='up'){const idx=Number(i);if(idx>0){const [m]=draft.ex.splice(idx,1);draft.ex.splice(idx-1,0,m);save();return render()}}
  if(a=='down'){const idx=Number(i);if(idx<draft.ex.length-1){const [m]=draft.ex.splice(idx,1);draft.ex.splice(idx+1,0,m);save();return render()}}
@@ -2282,7 +2282,7 @@ document.addEventListener('click',async e=>{
  if(a=='resume'){view='go';return render(true)}
  if(a=='plus'){const s=draft.ex[i].sets;s.push([s.at(-1)?.[0]||'',''])}
  if(a=='minus')draft.ex[i].sets.pop();
- if(a=='add'){const n=$('new').value.trim();if(n)draft.ex.push({n:name(n),sets:[['',''],['',''],['','']],note:''})}
+ if(a=='add'){const n=$('new').value.trim();if(n)draft.ex.push({n:name(n),sets:[['',''],['',''],['','']],note:'',col:false})}
  if(a=='drop'){draft=null;stopRestTimer();view='home'}
  if(a=='wheel-open')return openWheel(b.dataset.ex||'',i);
  if(a=='wheel-cancel')return closeWheel();
@@ -2306,7 +2306,7 @@ document.addEventListener('click',async e=>{
  if(a=='timer-start-ex')return startRestTimer(b.dataset.ex||'',getRest(b.dataset.ex||''));
  if(a=='timer-start')return startRestTimer(timer.exName||draft?.ex?.[0]?.n||'',getRest(timer.exName||draft?.ex?.[0]?.n||''));
  if(a=='timer-replay')return startRestTimer(timer.exName,timer.dur);
- if(a=='timer-add30'){if(timer.active){timer.endAt+=30000;renderDock()}return}
+ if(a=='timer-add30'){if(timer.active){timer.dur+=30;renderDock()}return}
  if(a=='timer-stop')return stopRestTimer();
  if(a=='end'){
   const ex=draft.ex.filter(x=>x.n.trim()).map(x=>({n:name(x.n),note:x.note,sets:x.sets.filter(s=>s[1]!==''||draft.edit&&s[0]!=='').map(([w,r])=>[num(w),r===''?'':num(r)])})).filter(x=>x.sets.length||x.note);
