@@ -2,7 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Carnet de salle</title>
-<meta name="description" content="Un carnet d’entraînement de musculation pour téléphone. On note ses séries, on revoit la dernière performance de chaque exercice et on suit sa progression en graphique. Il permet aussi d’importer des notes de séances.">
+<meta name="claude:search" content="Un carnet d’entraînement de musculation pour téléphone. On note ses séries, on revoit la dernière performance de chaque exercice et on suit sa progression en graphique. Il permet aussi d’importer des notes de séances.">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#eceef1;--card:#fff;--ink:#14171c;--mut:#626a76;--line:#d9dde3;--PUSH:#c92f36;--PULL:#d96b00;--LEGS:#c99700;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
@@ -73,7 +73,7 @@ details[id^=seance-]{scroll-margin-top:16px}
 .ex-row.drag-over .ex-card{outline:2px dashed var(--t,var(--PUSH));outline-offset:2px}
 .ex-body.collapsed{display:none}
 .done-badge{display:inline-flex;align-items:center;gap:4px;font-size:.82rem;font-weight:600;color:var(--LEGS)}
-.go-done{background:var(--bg) !important;color:var(--ink) !important;border:2px solid var(--LEGS) !important}
+.go-done{background:var(--bg) !important;color:var(--ink) !important;border:2px solid var(--t,var(--LEGS)) !important}
 /* Barre fixe au-dessus du menu (Reprendre la séance + Chronomètre) */
 #dock{position:fixed;left:0;right:0;bottom:calc(57px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;flex-direction:column;gap:0;max-width:520px;margin:auto;pointer-events:none}
 #dock:empty{display:none}
@@ -82,7 +82,7 @@ details[id^=seance-]{scroll-margin-top:16px}
 .resume-bar small{font:500 .88rem Barlow,sans-serif;opacity:.95}
 .timer-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;background:var(--card);border-top:1px solid var(--line);padding:8px 12px;box-shadow:0 -2px 10px rgba(0,0,0,.12)}
 .timer-bar.running{border-top:3px solid var(--t,var(--PUSH))}
-.timer-bar.done{background:var(--LEGS);color:#fff;border-top-color:var(--LEGS)}
+.timer-bar.done{background:var(--t,var(--LEGS));color:#fff;border-top-color:var(--t,var(--LEGS))}
 .timer-info{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
 .timer-clock{font:700 1.55rem 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
 .timer-label{font-size:.82rem;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -110,7 +110,7 @@ body.has-dock-both main{padding-bottom:215px}
 .wheel-presets{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0 12px}
 .wheel-presets button{min-height:34px;padding:4px 10px;font-size:.82rem;border-radius:999px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.chips button{flex:1 0 auto}.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-body.seance .go{box-shadow:0 0 0 1px var(--line)}body.seance #sn{color:var(--ink)!important}
+body.seance .go{box-shadow:0 0 0 1px var(--line)}
 </style></head><body><main id="app"></main><div id="dock"></div><nav id="nav"></nav>
 <script>
 const SEED=`31-08-25 (pecs biceps)
@@ -1811,7 +1811,7 @@ const today=()=>{const n=new Date();return new Date(n-n.getTimezoneOffset()*6e4)
 function currentWeekId(){const x=new Date(today()+'T12:00Z');x.setUTCDate(x.getUTCDate()-(x.getUTCDay()+6)%7);return x.toISOString().slice(0,10)}
 function poids(){const m={};all().forEach(s=>{if(s.bw)m[s.d]=s.bw});Object.values(data).filter(s=>s.p).forEach(s=>{if(s.del)delete m[s.d];else m[s.d]=s.bw});return Object.entries(m).sort()}
 
-let data={},view='home',draft=null,sel='',msg='',status='Enregistré sur ce téléphone',calendarOpen=false,calendarMonth=today().slice(0,7),progressMode='both',progressType='';
+let db,col,data={},view='home',draft=null,sel='',msg='',status='Enregistré sur ce téléphone',calendarOpen=false,calendarMonth=today().slice(0,7),progressMode='both',progressType='';
 let progressPeriod='all',progressDates={start:'',end:''},progressExNames=[];
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){msg='Impossible d’enregistrer sur ce téléphone.'}};
@@ -1847,7 +1847,8 @@ function getTemplate(v){
  return p?{t:p.t,ex:p.ex.map(e=>e.n)}:{t:/pull/i.test(v)?'PULL':/leg/i.test(v)?'LEGS':'PUSH',ex:[]};
 }
 
-async function put(s){mine[key(s)]=s;store('carnet',mine);merge();status='Enregistré sur ce téléphone'}
+async function put(s){mine[key(s)]=s;store('carnet',mine);merge();
+ if(col)try{await col.doc(key(s)).set({j:JSON.stringify(s)});status='Sauvegardé en ligne'}catch(e){status='Enregistré sur ce téléphone uniquement'}}
 
 const ORDER=['Push A','Pull A','Legs','Push B','Pull B'],DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
 function week(){
@@ -1952,7 +1953,7 @@ function renderDock(){
   const tColor=draft?`var(--${draft.t})`:'var(--PUSH)';
   const currentEx=timer.exName||draft?.ex?.[0]?.n||'';
   if(timer.done){
-   html+=`<div class="timer-bar done" role="alert"><div class="timer-info"><span class="timer-clock">${fmtTime(timer.dur)}</span><span class="timer-label">Repos terminé${timer.exName?' · '+esc(timer.exName):''} !</span></div><div class="timer-actions"><button type="button" data-a="timer-replay">Relancer</button><button type="button" data-a="timer-stop">OK</button></div></div>`;
+   html+=`<div class="timer-bar done" style="--t:${tColor}" role="alert"><div class="timer-info"><span class="timer-clock">${fmtTime(timer.dur)}</span><span class="timer-label">Repos terminé${timer.exName?' · '+esc(timer.exName):''} !</span></div><div class="timer-actions"><button type="button" data-a="timer-replay">Relancer</button><button type="button" data-a="timer-stop">OK</button></div></div>`;
   }else if(timer.active){
    const elapsed=(Date.now()-timer.startAt)/1000;
    html+=`<div class="timer-bar running" style="--t:${tColor}"><div class="timer-info"><span id="timer-clock" class="timer-clock">${fmtTime(elapsed)}</span><span class="timer-label">/ ${fmtTime(timer.dur)}${timer.exName?' · '+esc(timer.exName):''}</span></div><div class="timer-actions"><button type="button" data-a="timer-add30">+30s cible</button><button type="button" data-a="timer-stop">Stop</button></div></div>`;
@@ -2102,7 +2103,7 @@ function render(top){
    const done=l.find(s=>s.d==date);
    const t=done?done.t:(getTemplate(j.v).t||[...l].reverse().find(s=>variant(s)==j.v)?.t||'PUSH');
    const btn=done
-    ? `<button class="go go-done" data-a="edit" data-v="${esc(key(done))}"><span>✅ ${esc(variant(done))}</span><small>Consulter / modifier ›</small></button>`
+    ? `<button class="go go-done" style="--t:var(--${t})" data-a="edit" data-v="${esc(key(done))}"><span>✅ ${esc(variant(done))}</span><small>Consulter / modifier ›</small></button>`
     : `<button class="go" style="background:var(--${t})" data-a="start" data-v="${esc(j.v)}" data-d="${date}">${esc(j.v)}<small>Démarrer</small></button>`;
    return `<section class="c" style="--t:var(--${j.on||done?t:'line'})"><div class="hd"><div class="m">${DAYS[i]} ${x.toLocaleDateString('fr-FR',{day:'numeric',month:'long',timeZone:'UTC'})}${i==ti?' (aujourd’hui)':''}${done?' <span class="done-badge">· Faite ✅</span>':''}</div><button class="sw" role="switch" aria-checked="${j.on}" aria-label="Séance ${DAYS[i]}" data-a="rest" data-i="${i}"><i></i></button></div>`+
    (j.on||done?`${btn}<select data-day="${i}" aria-label="Choisir la séance">${names.map(n=>`<option ${n==j.v?'selected':''}>${esc(n)}</option>`).join('')}</select>`:'<h3>Repos du champion 😴👑</h3>')+
@@ -2327,78 +2328,13 @@ let dot;
 const tip=e=>{if(e.defaultPrevented)return;const c=e.target.closest('[data-tip]');if(!c)return;dot?.setAttribute('stroke','transparent');dot=c;c.setAttribute('stroke','var(--ink)');$('tip').textContent=c.dataset.tip};
 document.addEventListener('pointerover',tip);document.addEventListener('click',tip);
 merge();render();
-
-/* --- Synchronisation automatique Firebase Realtime Database --- */
-const FB_DB = "https://muscu-saad-default-rtdb.europe-west1.firebasedatabase.app";
-const fbUrl = (p) => `${FB_DB}/${p}.json`;
-
-async function fbPut(path, val){
-  try{
-    const r = await fetch(fbUrl(path), {
-      method: "PUT",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify(val)
-    });
-    if(r.ok){ status = "Synchronisé avec le cloud ✓"; }
-  }catch(e){
-    status = "Enregistré en local (hors ligne)";
-  }
-}
-
-/* Envoi automatique vers le cloud à chaque sauvegarde */
-const _origPut = put;
-put = async function(s){
-  await _origPut(s);
-  await fbPut(`carnet/${encodeURIComponent(key(s))}`, s);
-  render();
-};
-
-const _origSaveTemplate = saveTemplate;
-saveTemplate = function(v, t, exList){
-  _origSaveTemplate(v, t, exList);
-  fbPut("modeles", templates);
-};
-
-const _origSetRest = setRest;
-setRest = function(n, sec){
-  _origSetRest(n, sec);
-  fbPut("repos", restTimes);
-};
-
-/* Récupération automatique au lancement */
-(async function syncFromCloud(){
-  try{
-    const [rC, rM, rR] = await Promise.all([
-      fetch(fbUrl("carnet")),
-      fetch(fbUrl("modeles")),
-      fetch(fbUrl("repos"))
-    ]);
-    if(rC.ok){
-      const dC = await rC.json();
-      if(dC && typeof dC === "object"){
-        Object.assign(mine, dC);
-        store("carnet", mine);
-        merge();
-      }
-    }
-    if(rM.ok){
-      const dM = await rM.json();
-      if(dM && typeof dM === "object"){
-        Object.assign(templates, dM);
-        store("modeles", templates);
-      }
-    }
-    if(rR.ok){
-      const dR = await rR.json();
-      if(dR && typeof dR === "object"){
-        Object.assign(restTimes, dR);
-        store("repos", restTimes);
-      }
-    }
-    status = "Synchronisé avec le cloud ✓";
-    if(view === "home") render();
-  }catch(e){
-    status = "Enregistré sur ce téléphone (hors ligne)";
-  }
-})();
+(async()=>{try{
+ const u=await window.claude?.use('user'),d=await window.claude?.use('db'),id=await u?.id();if(!d||!id)return;
+ const c=d.collection('data/users/'+id),snap=await c.get();col=c;
+ const remote={};snap.docs.forEach(x=>{const s=JSON.parse(x.data().j);remote[key(s)]=s});
+ const local=Object.values(mine).filter(s=>!remote[key(s)]);
+ Object.assign(mine,remote);store('carnet',mine);merge();status='Sauvegardé en ligne';
+ for(const s of local)await put(s);
+ if(view!='go')render()
+}catch(e){}})();
 </script></body></html>
