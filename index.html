@@ -2327,4 +2327,78 @@ let dot;
 const tip=e=>{if(e.defaultPrevented)return;const c=e.target.closest('[data-tip]');if(!c)return;dot?.setAttribute('stroke','transparent');dot=c;c.setAttribute('stroke','var(--ink)');$('tip').textContent=c.dataset.tip};
 document.addEventListener('pointerover',tip);document.addEventListener('click',tip);
 merge();render();
+
+/* --- Synchronisation automatique Firebase Realtime Database --- */
+const FB_DB = "https://muscu-saad-default-rtdb.europe-west1.firebasedatabase.app";
+const fbUrl = (p) => `${FB_DB}/${p}.json`;
+
+async function fbPut(path, val){
+  try{
+    const r = await fetch(fbUrl(path), {
+      method: "PUT",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(val)
+    });
+    if(r.ok){ status = "Synchronisé avec le cloud ✓"; }
+  }catch(e){
+    status = "Enregistré en local (hors ligne)";
+  }
+}
+
+/* Envoi automatique vers le cloud à chaque sauvegarde */
+const _origPut = put;
+put = async function(s){
+  await _origPut(s);
+  await fbPut(`carnet/${encodeURIComponent(key(s))}`, s);
+  render();
+};
+
+const _origSaveTemplate = saveTemplate;
+saveTemplate = function(v, t, exList){
+  _origSaveTemplate(v, t, exList);
+  fbPut("modeles", templates);
+};
+
+const _origSetRest = setRest;
+setRest = function(n, sec){
+  _origSetRest(n, sec);
+  fbPut("repos", restTimes);
+};
+
+/* Récupération automatique au lancement */
+(async function syncFromCloud(){
+  try{
+    const [rC, rM, rR] = await Promise.all([
+      fetch(fbUrl("carnet")),
+      fetch(fbUrl("modeles")),
+      fetch(fbUrl("repos"))
+    ]);
+    if(rC.ok){
+      const dC = await rC.json();
+      if(dC && typeof dC === "object"){
+        Object.assign(mine, dC);
+        store("carnet", mine);
+        merge();
+      }
+    }
+    if(rM.ok){
+      const dM = await rM.json();
+      if(dM && typeof dM === "object"){
+        Object.assign(templates, dM);
+        store("modeles", templates);
+      }
+    }
+    if(rR.ok){
+      const dR = await rR.json();
+      if(dR && typeof dR === "object"){
+        Object.assign(restTimes, dR);
+        store("repos", restTimes);
+      }
+    }
+    status = "Synchronisé avec le cloud ✓";
+    if(view === "home") render();
+  }catch(e){
+    status = "Enregistré sur ce téléphone (hors ligne)";
+  }
+})();
 </script></body></html>
