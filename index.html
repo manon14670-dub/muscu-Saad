@@ -103,44 +103,1664 @@ body.has-dock-both main{padding-bottom:215px}
 .wheel-hl{position:absolute;left:50%;transform:translateX(-50%);top:44px;width:240px;height:44px;border-top:2px solid var(--line);border-bottom:2px solid var(--line);pointer-events:none}
 .wheel-presets{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0 12px}
 .wheel-presets button{min-height:34px;padding:4px 10px;font-size:.82rem;border-radius:999px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.chips button{flex:1 0 auto}.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+body.seance{--PUSH:#000}body.seance .go{box-shadow:0 0 0 1px var(--line)}body.seance #sn{color:var(--ink)!important}
 </style></head><body><main id="app"></main><div id="dock"></div><nav id="nav"></nav>
 <script>
-const SEED=`30-11-26 PUSH
-Chest press : 105(6) 100(4) 95(4)
-Écarte : 10(8) 10(6) 9(6)
-Lateral raises : 10(8) 10(6) 10(5) 8,75(11)
-Shoulder press : 77,5(6,5) 75(5)
-Triceps lgp poulie : 25(4) 22,5(4) 21,25(5,25)
-Triceps corde : 32,5(7) 31,25(6) 30(6)
-ABS : 50(10) 45(10) 40(10) 40(4)
-01-12-26 PULL
-Vertical traction : 120(9) 120(6) 115(6)
+const SEED=`31-08-25 (pecs biceps)
+Bench press : 20 40 40 40
+Incline : 30 30 30 30
+Tirage bas : 5 5 5 6
+Écarté normal : 6 6 6 7
+Marteau : 20 20 20 20
+Curl incline : 15 10 15 10
+Curl one hand : 10 10 10
+
+2-09-25 (legs) 
+Squat : 20 40 50 55
+Leg press : 100 110 120 130
+Leg extension : 50 55 60
+Leg curl : 40 45 50 55
+Calvs : 110 120 120 120 
+Abdos : 25 25 25 
+
+3-09-25 (Épaules Triceps)
+Military press : 45 50 55 55
+Frontal press : 45 45 50
+Fly & frontal : 3,75 3,75 5 6,25 
+Shoulders behind : 4 3 3 4
+Tirage au dessus de la tête : 15 20 20 22,5 
+Tirage à la corde : 15 12,5 12,5 15 
+Dips : 12,5 17,5 17,5 17,5 
+
+5-09-25 (Dos cardio)
+Tirage vertical : 35 45 47,5 50 
+Tirage frontal : 15 10 12,5 15
+Low row : 55 60 65 70
+Tirage horizontal : +20 +20 +15 
+
+08-09-25 (Pecs Biceps)
+Bench press : 30 40 42,5 45
+Incline dumbbell : 35 35 40 45
+Tirage bas : 5 7 7 7
+Écarte : 7 7 7 7 
+Tirage biceps poulie : 5 6,25 6,25 6,25 
+Biceps incliné : 7,5 7,5 7,5 7,5 
+Marteau 15 15 15 15
+
+10-09-25 (Dos)
+Tirage vertical : 45 47,5 50 55
+Tirage vertical biceps : 50 50 55 57,5
+Tirage frontal : 12,5 15 15 17,6
+Low row : 55 60 55 55
+
+12-09-25 (legs)
+squat : 40 50 55 60
+Leg press : 120 120 130 140
+Leg extensions : 50 55 60 60 
+Legs ischio : 50 55 60 65
+Calvs : 130 130 140 150 
+Abdos : 25 35 
+
+14-09-25 (Épaules Triceps)
+Military press : 50 55 60 60 
+Frontal fly : 15 20 20 20
+Fly : 5 5 5 7,5 
+Behind : 3 3 (biset poulie 15) 3 (b p 20) 3 (bp 15)
+Tirage au dessus : 17,5 22,5 22,5 25
+Tirage corde : 12,5 12,5 12,5 
+Triceps press : 10 10 10 10
+Abdo : 35 35 35 
+
+16-09-25 (Dos)
+Tirage vertical : 55 60 65 70
+Tirage frontal : 12,5 15 17,5 17,5 
+Tirage barre prise large : +10 +10 +15 +20
+Low row : 60 65 70 70 
+
+17-09-25 (Pecs Biceps)
+Bench press : 40 45 45 47,5 
+Incline : 40 40 45 45
+Écarté : 7 7 8 8
+Tirage bas : 6 6 6 7
+Tirage poulie biceps : 6,25 6,25 6,25 7,5
+Biceps incliné : 7,5 10 10 10 (drop set)
+Marteau : 15 15 
+
+19-09-25 (Épaules Triceps)
+Military press : 55 60 60 65
+Corde poulie devant : 7,5 10 10 10
+Fly : 6,25 6,25 6,25 7,5(drops set)
+Behind : 3 (corde 17,5) 3 (20) 3 (20) 3 (22,5)
+Tirage corde mono : 7,5 6,25 7,5 (les deux 
+Bench triceps : 15 20 20 20
+Abdos : 25 25 25 27,5 
+
+21-09-25 (Legs)
+Squat : 40 60 65 70
+Leg press : 130 140 140 150
+Leg extension : 55 60 65 65
+Leg curl : 60 65 65 65
+Calves : 140 150 160 160
+Lombaire : 10 15 20 20
+
+22-09-25 (Back)
+Vertical traction : 60 65 70 75 
+Triage à la corde frontal : 20 20 20 22,5
+Tirage barre prise large : 35 42,5 47,5 50 
+Low row : 65 70 70 75
+Abdos : 25 27,5(mal au lombaire) 25 
+
+24-09-25 (Épaules triceps) 
+Military press : 60 65 65 60
+Frontal haltères : 7,5 10 10 10
+Fly : 7,5 7,5 7,5 7,5
+Behind fly : 3 3 3 3
+Triceps behind : 22,5 25 25 27,5
+Triceps corde (both) : 12,5 15 17,5 17,5 
+Bench triceps : 15 17,5 20
+
+25-09-25 (Legs)
+Squat : 40 60 70 75
+Leg press : 140 150 150 150
+Leg extension : 55 60 65 70
+Leg curl : 60 65 70 70
+Calves : 150 160 160 170
+
+27-09-25 (Pecs biceps)
+Bench press : 40 45 47,5 50
+Bench incline : 40 45 45 45
+Écarté : 7 7 8 8 
+Écarté bas : 6 7 7 7
+Curl poulie : 6,25 7,5 7,5 10 
+Marteau : 20 25 25 30 
+Curl incline banc : 7,5 10 (ds) 10 10
+
+29-09-25 (Back)
+Vertical traction : 65 70 75 80
+Tirage à la corde frontal : 20 22,5 22,5 22,5 
+Tirage barre prise large : 42,5 47,5 50 55
+Low row : 70 70 75 80 
+Dead lift : 20 40 60 70 
+
+01-10-25 (Pecs biceps)
+Bench press : 45 47,5 50 55
+Bench incline barre : 40 40 40 42,5 (+15 la barre)
+Écarte : 7 8 8 9
+Écarte bas : 7 7 7 8 
+Curl poulie : 7,5 7,5 10 10
+Marteau : 25 25 30 30
+Curl incline banc : 7,5 10 10 12,5
+
+02-10-25 (Legs) 
+Squat : 50 70 80 80
+Leg press : 150 160 160 170
+Leg extension : 60 65 70 75
+Leg curl : 65 65 70 70
+Calves : 160 160 170 180
+
+04-10-25 (Épaules Triceps)
+Shoulder press : 60 65 65 70
+Frontal : 10 10 10 10 
+Fly : 7,5 7,5 7,5 7,5 (ds)
+Behind & corde poulie : 3 (17,5) 3 (20) 3 (22,5) 
+Triceps behind poulie : 25 25 25 27,5
+Triceps corde poulie : 15 15 17,5 17,5
+Dips : +17,5 +17,5 +20 
+
+06-10-25 (Back)
+Vertical traction : 70 75 80 85 
+Tirage à la corde frontal : 22,5 22,5 22,5 25
+Tirage barre horizontal : 47,5 50 55 60
+Low row : 75 75 80 85
+Dead lift : 60 80 100 100
+Avant-bras : 7,5 10 12,5 
+
+08-10-25 (Pecs biceps) 
+Bench press : 40 50 55 55
+Incline : 40 40 42,5 45 
+Écarté : 8 8 8 8
+Poulie pec bas (vidéo Facebook sou.heil__) :   7 8 8 9 
+Curl poulie : 10 10 10 10
+Marteau : 30 30 30 30 
+Curl incline banc : 10 12,5
+Curl normal assis : 10 ds 
+
+09-10-25 (Legs)
+squat : 40 60 80 80
+Leg press : 160 170 180 180
+Leg extension : 65 70 70 75
+Leg curl : 65 60 65 60 
+Calves : 170 180 180 180 
+
+10-10-25 (Épaules triceps)
+Shoulder press : 50 60 60 65 ds (kan7ss bl’exercice 7ssen)
+Fly with chair : 7,5 7,5 5 5(poulie) 5(poulie)
+Frontal : 7,5 7,5 7,5ds 7,5
+Behind fly & corde poulie : 3 (20) 3 (22,5) 3 (22,5) 3 (25)
+Triceps behind poulie : 25 25 27,5 27,5 
+Corde : 17,5 17,5 
+
+13-10-25 (Pecs biceps)
+Incline : 40 50 50 50 ds
+Chest press : 55 65 70 70
+Écarte : 8 8 8 8 
+Poulie bas : 7 8 8 9 
+Poulie biceps : 10 10 10 10 
+Curl barre poulie : 17,5 20 20 20
+Marteau : 25 25 30 
+
+15-10-25 (Épaules triceps) 
+Shoulder press : 55 60 60 65ds
+Fly : 15 15 15 15 ds
+frontal : 20 20 20 20
+Behind & (fly corde) : 3 (22,5) 4 (25) 4 (25) 4 (27,5)
+Triceps behind poulie : 25 27,5 27,5 30
+Corde : 17,5 17,5 17,5 20ds
+Dips : +22,5 +22,5 +22,5 +22,5 
+
+16-10-25 (Legs)
+Squat : 30 40 60 80 
+Leg press : 170 180 180 180 
+Leg extension : 65 70 70 70 
+Leg curl : 55 60 60 65
+Calves : 180 180 180 190 
+
+17-10-25 (Back & arms)
+Vertical traction : 80 85 85 90
+Tirage à la corde : 25 25 25 25ds 
+Rowing : 50 60 60 65 
+Low row : 80 80 80 85
+Biceps curl incline :
+Biceps curl normal :
+Triceps allongé long portion : 10 10 12,5 12,5
+Triceps courte portion barre poulie : 
+
+20-10-25 Pecs biceps 
+Incline : 40 50 50 50
+Chest press : 65 65 70 70
+Écarte : 8 8 8 9
+Poulie bas : 9 9 9 9
+Biceps poulie : 10 12,5 12,5 12,5 ds
+Curl : 12,5 12,5 12,5 12,5
+Marteau : 12,5 12,5 15 15ds
+
+23-10-25 Épaules triceps 
+Shoulder press : 60 60 60 65
+Fly : 7,5 7,5 7,5 10ds
+Frontal : 10 10 10 10ds
+Behind & poulie : 3 25 4 27,5 4 27,5 4 27,5
+Triceps behind : 27,5 27,5 30 32,5
+Triceps extension barre poulie : 20 22,5 22,5 22,5
+Dips : +22,5 +22,5 +25 +27,5 
+
+24-10-25 legs biceps 
+Squat : 40 60 70 80
+Leg press : 170 180 180 180
+Leg extension : 65 70 70 70
+Leg curl : 55 60 60 60
+Calves : 180 190 190
+Spider curl : 10 12,5 12,5 12,5ds
+Curl incline : 10 
+
+25-10-25 dos 
+Vertical Traction : 90 90 90 95 
+Tirage à la corde : 25 25 25 27,5
+Rowing : 55 60 65 70
+Low row unilateral : 65 75 85 90
+Dead lift : 60 80 100
+Triceps corde : 20 20 20 20ds
+Triceps allongé longue portion : 12,5 10 10 10ds
+
+27-10-25 pecs biceps 
+Incliné : 40 50 50 52,5
+Chest press : 70 70 75 75
+Écarté : 8 9 8 8
+Poulie bas : 9 9 9 9
+Biceps poulie : 12,5 12,5 12,5 12,5
+Biceps curl : 10 10 10 10
+Marteau : 12,5 12,5 12,5 12,5ds
+
+29-10-25 Épaules triceps 
+Shoulder press : 55 60 60 65
+Lateral : 7,5 7,5 7,5 7,5ds
+Frontal : 7,5 7,5 10 10ds
+Behind & haltères : 7,5 25 7,5 27,5 7,5 32,5 4 32,5
+Triceps behind : 27,5 30 30 32,5 
+Triceps barre poulie : 22,5 20 20 22,5ds
+Dips : 22,5 30 30 30
+
+31-10-25 Legs biceps 
+Squat : 40 60 70 80
+Dead lift : 60 80 90
+Leg press : 170 180 180
+Leg extension : 65 70 70 70
+Leg curl : 55 60 60 60
+Calves : 180 190 190 190
+Curl spider : 10 12,5 12,5 12,5ds
+Curl incline : 10 10 10 12,5ds
+
+01-11-25 Back triceps 
+Vertical traction : 90 90 90 95ds
+Tirage à la corde : 25 25 25 27,5 
+Rowing : 60 65 70 70 
+Low row unilateral : 75 85 90 90
+Triceps allongée longue portion : 10 10 10 12,5ds
+Triceps corde : 17,5 17,5 17,5 
+Dips : 
+
+3-11-25 Pecs biceps : 
+Bench press incline : 40 50 50 52,5
+Chest press : 70 70 70 75
+Écarté : 8 8 8 9
+Poulie bas : 8 9 9 9
+Spider curl : 10 10 10 10ds
+Marteau : 12,5 12,5 12,5 12,5
+
+5-11-25 Épaules triceps :
+Shoulder press : 60 65 65 65
+Fly : 7,5 7,5 7,5 7,5ds
+Frontal : 10 10 10 10ds
+Behind : 27,5 32,5 32,5 35
+Triceps behind : 30 30 32,5 32,5
+Triceps barre : 10 
+
+8-11-25 back biceps triceps 
+Vertical traction : 90 95 95 100
+Tirage à la corde : 27,5 27,5 27,5 27,5
+Rowing barre : 65 70 70 70
+Low row uni : 85 90 90 90
+Curl incline : 10 10 12,5 12,5ds
+Spider curl : 12,5 12,5 12,5 12,4
+Triceps barre : 27,5 +5 +5 +5
+Bench triceps : 30 
+
+10-11-25 Pecs biceps :
+Bench press : 50 55 55 60 
+Incline : 50 50 50 50
+Chest press : 70 70 70 
+Écarte : 8 9 9 9 
+Poulie bas : 9 9 10ds 10ds
+Biceps poulie : 12,5 12,5 12,5 15ds
+Spider curl : 10 10 12,5 12,5ds
+Marteau : 12,5 15 15 17,5
+
+12-11-25 épaules triceps 
+Shoulder press : 65 65 70 70ds3
+Fly : 7,5 7,5 10ds1 10ds3
+Frontal : 10 10 12,5ds1 12,5ds3
+Behind : 32,5 32,5 35 37,5 
+Triceps barre v poulie : 27,5 30 32,5 35
+Allonge longue portion : 7,5 10 10 10ds2
+Bench triceps : 30 35 
+
+14-11-25 Legs biceps :
+Squat : 40 60 80 80
+Leg press : 180 180 180 
+Leg extension : 70 75 80 80 
+Leg curl : 60 60 60 60
+Mollets : 190 200 200 200
+Biceps incline : 12,5 12,5 15
+Biceps curl : 15 15 15 
+
+15-11-25 Back triceps :
+Vertical traction : 90 95 95 95
+Tirage à la corde poulie : 27,5 25 25 27,5
+Tirage horizontal barre rowing ; 70 70 75 75
+Low row : 90 95 95 95
+Triceps behind barre : 27,5 32,5
+Allongé longue portion dumbbell : 10 10
+Triceps barre : 25 25 22,5 
+Bench triceps : 30 35 37,5
+
+17-11-25 Pecs biceps 
+Bench press : 55 (12) 65 (7) 67,5 (7 )67,5 (7)
+Bench incline : 65 (5) 57,5 (7) 57,5 57,5
+Chest press : 70 (7) 75 (6) 80 (5)
+Écarte : 9 (6) 9 (6) 9(5) 9(5)ds
+Poulie bas : 9(8) 9(8) 9 9 
+Biceps poulie : 12,5(15) 12,5(8) 12,5 (9) 12,5(8)
+Spider curl : 10 10 10 12,5ds
+Marteau : 15 17,5 17,5ds 17,5ds
+
+19-11-25 Épaules triceps : 
+Shoulder press : 75(6) 65(8) 65(4) 60(5)
+Fly : 10(8) 7,5(20) 7,5(15) 7,5(12) 7,5(10)
+Frontal : 12,5(10) 10(10) 10(10) 10(8)
+Behind sperset :  4 32,5 5 35 4 37,5 4 37,5
+Triceps barre v poulie : 35(9) 30(10) 30(7) 30(6) 
+Triceps allongé haltère : 10(12) 10(10) 10(8) 10(7)
+Triceps barre allongé : 40(6) 32,5(8) 32,5(6) 
+
+20-11-25 Legs biceps : 
+Squat : 80(8) 65(12) 67,5(10) 67,5(8) 
+Dead lift : 80(6) 67,5(8) 67,5(8) 67,5(6)
+Leg press : 190(6) 160(12) 160(9) 160(9)
+Leg extension : 80(8) 80(6) 60(9) 60(6)
+Leg curl : 60(10) 45(15) 45(12) 45(12)
+Calves : 200 200 200 200 
+Curl incline : 15(6) 12,5 (8) 12,5(6) 10(8) 
+Curl assis : 15(6) 12,5(8) 10(10) 10
+
+22-11-25 Back triceps 
+Vertical traction : 100(8) 100(7) 90(7) 90(7)
+Tirage corde : 27,5(12) 27,5(7) 25(8) 25(7)
+Rowing : 75 (12) 75(9) 70(10) 70(10)
+Low row : 95(12) 80(15) 80(12) 80(15)
+Barre v triceps : 35(7) 27,5(8) 27,5(8) 22,5(10) 22,5(10) 
+Allongé longue portion : 25 (6) 20(8) 20(8) 20(8)
+Triceps bench : 40(8) 35(8) 35(7) 
+
+25-11-25 Pecs biceps 
+Bench press (no bar) : 60(4) 52,5(7) 52,5(6) 50(6) 
+Incline (no bar) : 53(3,5) 45(7) 45 (5,5) 40(6)
+Chest press : 80(5) 70(6) 70(7)
+Écarte : 9(5) 8(9) 8(6) 8(5) 
+Poulie bas : 9(8) 8(12) 8(12) 8(9)
+Biceps poulie : 12,5(16) 12,5(9) 12,5(8) 12,5(7) 
+Spider curl : 12,5(8) 10(12~) 10(9) 10(8)
+Marteau : 17,5(12) 17,5(8)ds 15(12) 
+
+27-11-25 Épaules triceps
+Shoulder press : 75(7~) 65(7) 65(6) 65 (6~)
+Fly : 7,5(20) 7,5(15) 7,5(12) 7,5(12) 7,5(12)
+Frontal : 12,5(12) 10(12) 10(10) 10(10) 
+Behind : 4 37,5 4 37,5 4 37,5 4 37,5 
+Triceps barre v : 35(14~) 30(12) 30(10) 30(8)
+Allongé haltère triceps : 12,5(~8) 10(9) 10(8) 10(5)
+Triceps bench : 40(10) 35(8) 35(5) 35(5)
+
+28-11-25 Legs
+Squat (+barre olympique 20kg) : 80(12) 70(10) 70(8) 70(8) 
+Dead lift (+barre olympique 20kg) : 100 (5) 80(7) 80(7)
+Leg press : 190(10) 170(12) 170(10) 170(7)
+Leg extension : 80(10) 80(8) 70(8) 70(6)
+Leg curl : 60(12) 50(14) 50(10) 50(9)
+Calves : 200 190 190
+
+30-11-25 Back 
+Vertical traction : 100(9) 100(6) 90(8) 90(7)
+Tirage à la corde : 30(8) 27,5(8) 27,5(6) 27,5(6)
+Rowing : 75(15) 75(12) 70(8) 70(8)
+Low row : 100(11) 100(9) 
+
+1-12-25 Pecs biceps :
+Incline : 60(5) 52,5(7) 52,5(7) 50(6)
+Bench press : 45(6) 45(6) 45(5) 45(7~) 
+Chest press : 80(5) 70(5) 65(6) 60(5)
+Écarté : 9(5) 8(8) 8(7) 8(5)
+Poulie bas : 9(8) 8(12) 8(12) 8(10
+Biceps poulie : 15(7) 12,5(8) 12,5(7) 10(10) 
+Spider curl : 12,5(8) 10(10)ds 10(10) 10(9)ds
+Marteau : 17,5(12) 17,5(8) 15(8) 
+
+3-12-25 Épaules triceps 
+Shoulder press : 75(7) 65(8) 65(7) 65(5) 
+Fly : 10(15) 6,25(15) 6,25(12) 6,25(12)
+Frontal poulie : 12,5(8) 10(11~) 10(9) 10(9) 
+Behind : 40 4 40 4 40 4 40 4
+Triceps v : 37,5(10) 35(10) 35(9~) 35(7)
+Triceps allongé halter : 12,5(8~) 10(10) 10(8) 10(8)
+Triceps bench : 45(6) 40(7) 40(6~) 35(
+
+6-12-25 : Back 
+Vertical traction : 100(10) 100(7) 90(8) 90(7)
+Tirage à la corde : 30(12) 27,5(9) 27,5(7) 27,6(6)
+Rowing : 75(15) 75(12) 70(10) 70(9)
+Low row : 105(11) 105(9) 95(12) 95
+
+8-12-25 Pecs triceps 
+Incline : 60(7) 52,5(6) 52,5(5) 50(4)
+Bench press : 47,5(8) 47,5(6) 45(~6) 45(6)
+Chest press : 80(5) 70(6) 70(5)
+Écarté : 9(6~) 8(9~) 8(~8) 
+Poulie bas : 9(9) dips(5)&poulie(7) dips(5) dips(5)
+Triceps corde : 20(8) 17,5(12) 17,5(10) 17,5(7)
+Triceps haltères sm : 10(6) 10 (5) 7,5(12) 7,5(7)
+Bench triceps : 45(5) 40(5) 35(6) 30(…)
+
+9-12-25 Back & biceps 
+Vertical traction : 105(7) 95(8) 95(6) 90(6)
+Tirage à la corde : 32,5(7) 30(8) 27,5(11) 27,5(9)
+Rowing : 75(18) 75(15) 75(11) 75(9)
+Low row : 110(8) 105(9) 105(8) 105(8)
+Biceps poulie : 15(5) 12,5(9) 12,5(7) 12,5(8)
+Spider curl : 12,5(10~) 10(11)ds(5) 10(10)ds(7) 10(10~)ds(5)
+Marteau : 17,5(11) 17,5(7)ds12,5(5) 15 
+
+11-12-25 Épaules triceps :
+Shoulder press : 75(9presque10) 70(6) 65(6) 65(5) 
+Butterfly : 7,5(12) 7,5(14) 7,5(12) 7,5(10)
+Frontal poulie : 12,5(9) 12,5(8) 10(15) 10(12)
+Behind : 40 40 40 40
+Triceps haltère sm : 10(15) 10(12) 10(11) 10(8)
+Triceps barre v : 37,5(5) dips(6) 35(7) dips(4) 32,5(7) dips(2)
+
+13-12-25 Legs biceps :
+Squat : 90(7) 80(7) 70(10) 70(7)
+Dead lift : 100(5) 90(7) 80(10)
+Leg press : 190(7) 180(10) 180(7) 180(5)
+Leg extension : 80(12) 80(6) 70(7) 70(6)
+Leg curl : 60(9) 55(9) 55(9) 55(7)
+Calves : 200 200 200 
+Biceps incline : 12,5(12) 15(8) 15(6)
+Curl & (marteau) : 15(15) 15(15)5rep pour les deux 12,5(12,5) 
+
+17-12-25 Pecs triceps :
+Incline : 62,5(4) 55(~6) 52,5(6) 52,5(4)ds
+Bench press : 50(5) 47,5(4) 45(6) 
+Chest press : 80(5) 70(5) 70(6)
+Écarté : 9(6) 8(8) 8(7)
+Poulie & (dips) : 9(8) dips2pb8(6) x 4
+Triceps corde : 20(12) 20(10) 20(8~) 20(7) 
+Triceps bench haltère : 10(8) 10(6) 7,5(12) 7,5(10)
+Triceps bench press : 20 20 20 20
+
+18-12-25 Back biceps 
+Vertical traction : 105(9) 95(10) 95(8) 95(7)
+Tirage à la corde : 32,5(8) 30(7) 30(5) 27,5(9)
+Rowing : 80ds 75 75 70
+Low row : 110(12) 110(10) 105(10) 105(8)
+Biceps incline : 15(poulie5 & incline 6) 12,5(7) 12,5(7) 12,5(6)
+Spider curl : 12,5(7) 10(8) 10 10
+Marteau : 15 15 15 15
+
+20-12-25 Épaules triceps : 
+Shoulder press : 75(10) 70(7) 65(~7) 65(~5) 
+Fly : 7,5(15) 7,5(15) 7,5(13) 7,5(12)
+Frontal poulie : 12,5(9) 12,5(8) 12,5(8) 12,5(8) 
+Behind : 42,5 (7,5 haltère) x 4 
+Triceps bench : 40(12) 40(10) 40(6) 40(4)
+Corde : 25(10) 25(10) 20(failure) 20
+
+21-12-25 legs days 
+Squat : 90(9) 80(5) 80(8) 80(5)
+Dead lift : 100(7) 110(4) 80(8)
+Leg press : 190(10) 190(7) 180(10) 180
+Leg extension : 80(12) 80(7) 70(7) 70(7)
+Leg curl : 70
+
+4-2-26 Full body 
+
+9-2-26 Pecs triceps :
+Incline : 50(7) 40(8,5) 40(7)
+Bench press : 40(7) 40(6) 30(9) 
+Vis-à-vis : 7(10) 7(8) 7(8) 
+Poulie bas : 7(12) 7(12) 7(10)
+Triceps behind : 5 5 5
+Bench : 20(9) 20 20(5)
+Corde : 15 
+
+Reprise : 
+11-05-26 Back biceps 
+Vertical traction : 95(6) 90(5,5) 85(5)
+Rowing : 60(12) 65(8,5) 65(6) 
+Tirage à la corde : 27,5(5) 25(5,5) 22,5(5,5) 
+Low row : uni85(12) 75(8) 75(8)
+Biceps incline : 10(7) 10(4) 7,5(5)
+Biceps incline halter : 7,5 10(4,5) 10(5)
+Marteau : 12,5 12,5(4,5) 10(5)
+
+12-05-26 Pecs triceps :
+Incline : 50(8) 50(4( 40(6) 
+Chest press : 70(5) 60(7) 55(6)
+Écarte : 7(8) 6(8) 6(8) 
+Dips : l’astique max 4 
+Triceps barre haltère : 5(20) 7,5(4) 7,5(6) 
+Corde triceps : 20(5,5) 15(9) 15(9) 
+Poulie arrière : 20(4,5) 17,5(6) 15(9)
+
+14-05-26 Legs 
+Leg extension : 70(8) 60(8) 55(6)
+Leg curl : 45(15) 45(12) 45(12)
+Squat : 60(6) 50(7) 40(6)
+Leg press : 150(6) 150(6) 150(5)
+Calves : 170 170 170
+
+15-05-26 Épaulés 
+Fly poulie : 7,5(10) 7,5(7) 6,25(7) 5(16)
+Behind 2 cables : 4(6) 3(8) 3(7) 3(7) 
+Shoulder press : 60(5,5) 60(7) avec ceinture 55(5)
+Trapèzes : 20 20 20
+Abdominal crunch : 25 25 25 20 
+
+18-05-26 Push
+Incline : 52,5(7) 50(5) 45(5,5)
+Chest press : 70(7) 65(6) 60(6)
+Fly : 7,5(10) 7,5(9) 6,25(11) 6,25(8) 
+Shoulder press : 65(6) 60(3) 55 (4) 45(4) gène au fesseau latérale droit 
+Triceps marteau : 7,5(14) 7,5(8) 7,5(6) 
+Triceps corde : 20(7) 17,5(8) 15(11)
+Crunch : 25 30 
+
+19-05-26 PULL
+Vertical traction : 100(5) 90(8) 90(6)
+Poulie basse + : 30(12) 35(8,5) 35(6,5) 
+Tirage à la corde : 27,5(6) 22,5(8) 22,5(6)
+Oiseau : 4(8) 3(12) 3(10,5) 3(8)
+Barre poulie biceps : 25(9) 20(7) 17,5(7) 
+Curl incline : 10(7) 7,5(8) 
+
+25-05-26 PUSH 
+Incline : 55(7) 55(5) 50(5)
+Chest press : 75(6) 70(5,5) 65(6)
+Fly : 7,5(14) 6,25(12) 6,25(9) 5(12) 
+Shoulder press : 65(6) 60(7) 60(5,75) 
+Triceps marteau : 10(7,5) 10(6) 7,5(7)
+Triceps corde : 26,25(5) 25(4) 20(9) 
+Crunch : 35 35 30 25 
+
+26-05-26 PULL
+Vertical traction : 100(6) 95(7) 95(5)
+Poulie basse + : 40(12) 40(10) 40(8)
+Tirage corde : 27,5(8) 25(6) 22,5(6,75) 
+Oiseau : 4(12,5) 4(8) 4(6,5) 3(12)
+Biceps barre poulie : 27,5(7) 25(8) 20(9)
+Curl incline : 10(9) 10(5,5) 7,5 
+
+27-05-26 LEGS 
+legs extension : 75(9) 75(7) 75(7)
+Leg curl : 50(17) 55(11) 55(7,5) 
+Squat : 62,5(5) 60(6,5) 50(7)
+Leg press : 160(8) 160(10) 160
+Calves : 180 180 180 
+Crunch : 35 35 
+
+28-05-26 PUSH 
+Incline : 57,5(4,5) 55(5) 50(6) 
+Écarté : 8(9) 8(6) 7(7) 
+Chest press : 75(6,5) 70(6) 70(6)
+Lateral raises : 6,25(14) 6,25(12) 6,25(12) 6,25(8) 
+Triceps marteau : 10(10) 10(7) 10(6)
+Triceps barre poulie cp : 26,25(8) 26,25(6) 25(8) 
+
+29-05-26 PULL
+Low row : 90(15) 95(10) 95(8) 
+Tirage vertical serré : 65(5) 55(6) 50(8) 
+Face pull : 27,5 25(12) 27,5(12) 27,5(10) 
+Curl marteau : 12,5(10) 12,5(8)+triche debout 10(8)
+Curl incline devant : 7,5(8) 5 5 5 
+Crunch : 35 35 30 30
+
+01-06-26 PUSH 
+Incline : 60(4,5) 55(6) 52,5(5)
+Chest press : 75(8) 70(6,5) 70(6)
+Lateral raises : 6,25(18) 6,25(14) 6,25(14) 6,25(12)
+Shoulder press : 70(6,5) 65(6) 60(5) 
+Triceps marteau : 12,5(7) 12,5(5) 10(6)
+Triceps corde : 26,25(6) 25(5,5) 21,25(9)
+Crunch : 40 35 35 30
+
+02-06-26 PULL 
+Vertical traction : 100(9) 100(5,5) 95(6)
+Poulie basse + : 45(12) 45(9) 45(8)
+Tirage corde : 30(5) mal exécuté donc j’ai fais drops set 22,5 27,5(6) 25(6)
+Oiseau : 5(12) 5(7) 5(5) 4(8) 
+Biceps barre poulie : 27,5(12) 27,5(7) 25(5)ds17,5
+Curl incline : 12,5(5) 10(7) 10(6) 
+
+03-06-26 LEGS
+Legs extension : 80(8) 75(9) 75(8)
+Leg curl : 60(12) 60(9) 55(14)
+Squat : 65(8) 65(6) 60(7)
+Leg press : 170(8) 170(6) 160(7)
+Calves : 190 190 190 180
+Crunch : 40 40 35 30 
+Deadlift : 40 80(5) 80
+
+04-06-26 PUSH
+Incline : 60(5,5) 55(6,5) 52,5(4,5) ds40(3) 
+écarte: 9(7) 9(5) 8(6)
+Chest press : 80(5) 70(7) 70(5) 
+Lateral raises : 7,5(14) 6,25(16) 6,25(12) 6,25(10)
+Triceps marteau : 12,5(6,5) 12,5(5,5) 10(7,5)
+Triceps barre poulie courte portion : 27,5(9) 27,5(7) 
+
+05-05-26 PULL
+Low row : 100(7) 95(8) 90(8,5) 
+Tirage vertical serré : 65(6) 60(7) 55(8)
+Face pull : +5(19) +5(12) +5(11) 27,5(17) 
+Spider curl : 10(8) 10(7) 7,5(9) 7,5(8)
+Biceps marteau : 12,5(12) 12,5(8)ds10 10
+Crunch : 40 35 35 30 
+
+08-06-26 PUSH : 
+Incline : 60(6,25) 55(6,5) 50(6)
+Chest press : 80(5) 70(6) 65(7)
+Lateral raises : 7,5(16) 7,5(12) 7,5(10) 7,5(8)
+Shoulder press : 70(5) 60(7,75) 55(5)
+Triceps marteau : 12,5(9) 12,5(6) 10(7)
+Triceps corde : 26,25(8) 25(7) 21,25
+Crunch : 40 35 35 30
+
+09-06-26 PULL
+Vertical traction : 100(11) 100(6) 95(7) 
+Poulie basse + : 50(12) 50(8) 50(7) 
+Tirage corde : 30(6,5) 27,5(7,5) 25(9)
+Oiseau : 6(7) 5(8) 5(6) 4(8)
+Curl barre : 30(11) 30(7) 27,5(7)
+Curl incline : 12,5(8) 10(9) 
+
+10-06-26 LEGS
+Legs extension : 80(10) 80(8) 75(8) 
+Leg curl : 65(8) 65(8) 60(7)
+Squat : 67,5(6) 60(9) 60(7)
+Leg press : 170(12) 170(9) 170(6)
+Calves : 190 190 190 
+Crunch : 45 40 35 30
+
+11-06-26 PUSH 
+Incline : 60(6,25) 50(8) 50(5,5) 40(6) 
+Écarte : 9(7,25) 8(7,25) 7(8)
+Chest press : 80(6,5) 70(6,5) 60(8) 
+Lateral raises : 7,5(14) 6,25 6,25 6,25 haltère 5 ds 2,5 
+Triceps marteau : 12,5(7) 10(9,5) 10(7) 7,5(12)
+Triceps barre poulie cp : 30(5) 27,5(7) 25
+
+12-06-26 PULL
+Low row : 100(12) 100(8) 90
+Tirage vertical serré : 65(10) 65(7) 60(8) 55(8)
+Face pull + : 7,5(20) 7,5(13) 7,5(12) 5(15) 
+Spider curl : 10(10) 10(8) 7,5(10) 7,5 ds 5 
+Marteau biceps : 15(7&4triche) 15(6&3) 12,5(6&6) 12,5(6&ds 10kg 
+Lombaire : 10 10 10 10 
+
+15-06-26 PUSH
+Chest press : 80(12) 80(6) 70(8) 
+Incline : 60(1)50(4) 40(9,25) 40(6)ds30(4)
+Lateral raises : 7,5(14) 6,25(18) 6,25(14) 6,25(11)
+Shoulder press : 70(7,75) 60(7) 55
+Triceps bench : 40(8) 30(9) 30(8) 
+Triceps corde : 26,25(9) 25(11) 21,25
+Crunch : 45 40 35 30 
+
+16-06-26 PULL 
+Vertical traction : 105(6) 100(7) 95(8)
+Poulie basse : 55(11) 55(8) 50(8)
+Tirage corde : 30(8) 27,5(8) 25(8) 
+Oiseau : 6(8) 5(10) 5(6) 4(8)
+Biceps barre poulie : 32,5(9) 30(7) 27,5(9)
+Curl incline : 12,5(9) 12,5(6) 10(
+
+17-06-26 LEGS 
+Leg extension : 80(12) 80(10) 80(7) 
+Leg curl : 65(11) 65(9) 60(9) 
+Squat : 70(8) 65(8) 62,5(8)
+Leg press : 180(7) 170(9) 170(6)
+Calves : 200(12) 200(9) 200
+Crunch : 45 40 35 
+
+18-06-26 PUSH 
+Incline : 60(6) 50(8) 45(7)
+Chest press : 85(5) 75(7) 70(8)
+Écarte : 9(7,5) 8(9) 7(12) 
+Lateral raises : 7,5(15) 7,5(12) 7,5(9,5) 6,25(13)ds3,75(10) 
+Triceps marteau : 12,5 12,5 12,5
+Triceps barre poulie : 30(
+
+19-06-26 PULL 
+Tirage vertical serré : 70(8) 65(8) 60(8)
+Low row : 105(7) 95(8) 90(12)
+Face pull + : 10(17) 10(14) 10(12) 10(12)
+Spider curl : 12,5 12,5 10 10 
+Marteau biceps : 15 15 12,5ds10 
+Crunch : 45 45 40 35 
+
+22-06-26 PUSH 
+Incline : 60(6) 50(8) 45(9)
+Chest press : 85(7) 85(7) 80(5)
+Lateral raises : 7,5(14) h7,5 h7,5(15) h7,5
+Shoulder press : 70(6,5) 60(7) 55(6)
+Triceps bench : 40(8) 40(7) 30
+Triceps corde : 27,5(9) 
+
+23-06-26 PULL
+Vertical traction : 105(8) 100(8) 95(8) 
+Tirage corde : 32,5(6) 27,5(8) 25(8)
+Low row : 105(7) 100(8) 90 90
+Oiseau : 6(8,5) 5(11) 5(8) 4(9)
+Poulie biceps curl arrière : 12,5(10) 10(9) 7,5(10)
+Curl haltères : 15(9) 
+
+24-06-26 LEGS
+Squat : 70 65 60
+Leg press : 180(8) 170(12) 160(10)
+Leg extension : 80(7) 75(7) 
+Leg curl : 65(9) 
+Crunch : 
+
+25-06-26 PUSH 
+Chest press : 85(12) 85(7) 80(7) 
+Incline : 60(3)40(7) 45(5) 40(8)
+Écarte : 9(8) 8(6) 7(em)
+Lateral raises : 7,5(15) 6,25(15) 6,25(12) 5(15)
+Triceps bench : 12,5(9) 12,5(7) 10(7)
+Triceps barre poulie : 30(8) 25(11) 
+
+26-06-26 PULL 
+Tirage vertical serré : 70(8,5) 65(9) 60(11)
+Tirage horizontal serré + : 60(11) 60(12) 60(8) 
+face pull + : 15(17) 15(10) 10(14) 10(em)
+Spider curl : 12,5(7) 10(7) 7,5(em) 7,5(em)
+Marteau : 15 15 
+
+29-06-26 PUSH
+Incline : 60(6,5) 50(8,5) 45(7)ds40(4)
+Chest press : 85(4) 75(6) 70(6) 
+Lateral raises sangles 8 : 7,5(15) 6,25(15,5) 6,25(13,5) 6,25(12)
+Shoulder press : 70(8) 60(8,5) 55(7)
+Triceps bench press : 40(8) 40(5) 30(8) 
+Triceps corde : 30(7) 25(12) 
+Crunch : 45 40 
+
+30-06-26 PULL 
+Vertical traction : 105(10) 105(7) 100(6)
+Tirage corde : 32,5(5) 27,5(8,5) 25(8) 
+Tirage horizontal poulie uni + : 12,5(10) 10(10) 10(8) 
+Oiseau : 6(7)bien exécuté 5(8) 5(6,25) 4(9) 
+Curl haltère assis : 15(11) 15(6) 12,5(7) 
+Curl incline : 12,5(7) 10(8) 
+
+01-07-26 LEGS
+Squat : 70(8) 60(10) 60(8)
+Leg extension : 80(9) 80(7) 75(7) 
+Leg press : 180(7) 170(8) 160(7)
+Leg curl : 65(12) 65(10) 65(8)
+Calves : 200 
+
+01-07-26 PUSH 
+Chest press : 90(9) 85(7) 80(7)
+Incline : 50(5,5) 40(8) 40(6)
+Écarte : 9(8) 8(7) 7(8)
+Lateral raises sangles 8 : 7,5(13) 6,25(15) 6,25(12) 6,25
+Triceps bench : 12,5(10) 12,5(8) 10(9)
+Triceps barre poulie : 30(9) 26,25(8) 25
+
+01-07-26 PULL
+Tirage vertical serré : 70(9,5) 70(7) 65(10) 65(5) 
+Low row : 105(10)à refaire la semaine pro 100(10) 95(6) 90(9)
+Face pull + : 15(12) 15(11) 15(11) 5(14)
+Spider curl : 12,5(9) 10(10) 10(7) 7,5(8)
+Marteau poulie corde : 20(8)de dos 22,5(8)en face c’est mieux 20(9) 17,5
+Crunch : 45 40 35 
+
+06-07-26 PUSH 
+Incline : 60(6,5) 52,5(6) 45(7)ds40(3)
+Chest press : 85(4) 75(6) 70(6)
+Lateral raises : 7,5(16) 7,5(12) 6,25(13) 6,25(12) 
+Shoulder press : 70(8) 60(8,5) 55(5)
+Triceps bench press : 40(9,5) 40(6) 35(7)
+Triceps corde : 30(8) 26,25(11) 
+
+07-07-26 PULL 
+Vertical traction : 110(8) 110(6) 105(6)
+Tirage corde : 32,5(5) 30(6) 27,5(6,5)
+Tirage horizontal uni + : 15(9) mal exécuté 10(13) 10(12) 
+Oiseau : 6(6,5) 5(8) 5(7) 4(9) 
+Biceps curl : 17,5(7) 15(7) 12,5(9) 
+Curl incline : 12,5(7) 10(9) 10(em) 
+Good morning : 15 20 
+
+08-07-26 LEGS
+Squat : 80(7) 70(9) 70(7)
+Leg press : 190(7) 180(8) 170(8)
+Leg extension : 80(8) 80(8) 80(7)
+Leg curl : 70(8) 70(7,75) 65(10) 
+Calves : 200 200 200 200
+Crunch : 45 45 40 40 35
+
+09-07-26 PUSH 
+Chest press : 95(7) 90(6) 85(5) 
+Incline : 50(5) 40(8) 40(5,5)
+Écarte : 9(6,5) 8(8) 8(7)
+Lateral raises sangles 45% : 7,5(9) 6,25(14) 6,25(12) 6,25(12) 
+Triceps bench : 15(5,5) 12,5(9,5) 12,5(6) 
+Triceps barre poulie : 31,25(7) 30(7) 26,25 
+
+10-07-26 PULL
+Tirage vertical serré : 71,25(8) 70(8) 70(6) 
+Low row : 105(9) 100(10) 100(8)
+Face pull assis + : 20(15) 20(13) 20(12) 20(11) 
+Marteau poulie : 25(8) 22,5(10) 22,5(6) 20
+Curl spider : 15 12,5 10 7,5
+Crunch : 45 40 35 
+
+13-07-26 PUSH 
+Incline : 62,5(5) 60(4)ds50(4) 50(4)ds40(3) 
+Chest press : 85(6) 80(5,5) 75(6)
+Lateral raises : 7,5(15) 6,25(15) 6,25(16) 6,25(15)
+Shoulder press : 75(4) 70(5) 60(6) 
+Triceps bench press : 42,5(9) 42,5(6,5) 40(6)
+Triceps corde : 31,25(7) 27,5(9) 27,5(10) 
+Crunch : 50 45 
+
+14-07-26 PULL
+Vertical traction : 110(7) 110(7,5) 110(6) 
+Tirage à la corde : 32,5(7) 30(6) 27,5(12)
+Tirage horizontal uni : 
+Oiseau : 6(6) 6(6) 6(6) 6(6)
+Curl assis : 17,5(8) 17,5(6) 15(8) 
+Curl incline : 12,5(8) 12,5(5)
+
+15-07-26 LEGS 
+Squat : 80(12) 80(7) 70(9)
+Leg press : 190(9) 190(6) 180(6)
+Leg extension : 80(9) 80(6) 80(7)
+Leg curl : 70(11) 70(8)
+
+17-07-26 PUSH 
+Chest press : 95(7,5) 90(6) 85(5)
+Incline : 50(6,5) 45(7,5) 40(7,5) 
+Écarte : 9(7) 8(7) 8(7)
+Lateral raises : 7,5(16) 7,5(16) 6,25(17) 6,25(15)
+Triceps poulie longue portion (très efficace) : 22,5(8) 22,5(6) 20(7) 
+Triceps barre poulie : 32,5(5) 30(7,5) 30(5)ds20
+Crunch : 45 45 40 35 
+
+18-07-26 PULL 
+Tirage vertical serré : 72,5(8) 72,5(6) 70(6) 
+Low row : 105(11) 105(8) 100(7) 
+Face pull assis + : 25(15) 25(12) 25(10) 20(10) 
+Poulie marteau : 27,5(8) à refaire semaine pro 25(7) 22,5(
+Spider curl : 15(7,5) 12,5 10
+
+20-07-26 PUSH
+Incline : 62,5(3,5) 60(5) 50(6)
+Chest press : 90(4) 80(7) 75(7)
+Lateral raises : 7,5(20) 7,5(16) 7,5(13) 7,5(12)
+Shoulder press : 75(6) 70(5) 65(5,5)
+Triceps bench press : 45(9) 45(7) 40(7) 
+Triceps corde : 32,5(6,5) 30(6,5) 27,5(6)
+Crunch : 45 45 40 
+
+21-07-26 PULL
+Vertical traction : 110(9) 110(7) 110(5,5)
+Tirage corde : 32,5(6) 30(6) 27,5(6)
+Tirage horizontal uni + : 15(13) 15(13) 15(11)
+Oiseau : 6(8) 6(6) 5(7) 4(10)
+Curl assis : 17,5(8) 15(6) 15(6) 12,5(6)
+Curl incline : 12,5(9) 12,5(5) 10(6) 
+
+22-07-26 LEGS
+Squat : 82,5(10) 82,5(8) 80(8)
+Leg press : 190(3) 180(7) 170(6)
+Leg extension :  80(8) 80(6) 80(5) 
+Leg curl : 75(7) 70(8) 65( 
+Crunch : 45 45 40 
+
+23-07-26 PUSH
+Chest press : 95(9) 95(5) 90(4) 
+Incline : 50(6,5) 45(7,5) 40(7,5)
+Écarte : 9(8) à refaire semaine pro 9(5) 8(7)
+Lateral raises : 8,75(14) 8,75(12) 8,75(12) 8,75(10)
+Poulie lg portion corde : 25(9) 22,5(6) 21,25(6) 
+Triceps barre poulie : 32,5(6) 30(6) 
+
+24-07-26 PULL
+Tirage vertical serré : 75(6) 72,5(6) 70(5) 
+Low row : 105(12) à refaire 105(9) 100(10)
+Marteau haltères : 17,5(10) 17,5 (10) 15(12)
+Spider curl : 15(7,5) 12,5(7) 10(10) 
+Face pull + : 20(14) 20(11) 20(9) 15(9,5)
+Crunch : 50 45 40 35 30 
+
+27-07-26 PUSH 
+Incline : 62,5(3,5) 60(3)ds40(6) 50(5,5)
+Chest press : 90(5) 85(5) 80(4,75) 
+Lateral raises : 8,75(15) 7,5(12,5) 7,5(11) 7,5(10)
+Shoulder press : 75(5,5) 70(5) 65(5,5) 
+Triceps bench : 50(7) 45(6) 40(7,5)
+Triceps corde : 32,5(7) 30(7) 27,5(7)
+Crunch : 40 40 35 30
+
+28-07-26 PULL
+Vertical traction : 110(10) 110(7) 110(5)
+Tirage corde : 27,5(6) 25(7,5) 22,5(7) 
+Pull horizontal uni + : 20(10) 15(12) 15(12) 
+Oiseau poulie full range of Motion : 5(12) 5(12) 5(11) 5(11) 
+Curl assis : 17,5(8,25) 17,5(6) 15(6)
+Curl incline : 15(6) 12,5(6) 10(8)
+
+30-07-26 PUSH
+Chest press : 100(5) 95(5) 90(6) 
+Incline : 50(6,5) 45(6) 40(9)
+Écarte : 9(5,5) très bien exécuté 8(7) 8(7) 
+Lateral raises : 8,75(15) 8,75(13) 8,75(12) 7,5(12) 
+Poulie lgp corde : 26,25(8) 25(7) 22,5(7,5)
+Barre poulie : 32,5(6) 30(6) 25(9) 
+Crunch : 50 45 
+
+31-07-26 PULL
+Tirage vertical serré : 75(6) 72,5(6) 70(5) à refaire tout 
+Low row : 105(12,5) 105(10) 100(9) 
+Marteau poulie : 27,5(10) 27,5(9) 27,5(7)
+Curl spider : 15(7) 12,5(5) 10 7,5
+Face pull : 
+
+03-08-26 PUSH 
+Incline : 32,5(4,5) 30(4) 50(7)
+Chest press : 95(4) 90(4) 80(5) 
+Lateral raises : 8,75(15) 8,75(13) 8,75(11) 7,5(11)
+Shoulder press : 75(4) 70(5) 65(5,25)
+Triceps bench : 52,5(6) 50(5) 42,5(6)
+Triceps corde : 32,5(6)ds30(2) 30(6) 27,5
+
+04-08-26 PULL
+Vertical traction : 110(11) 110(8) 110(6) 
+Tirage corde : 27,5(7) 25(7) 25(6,5) 
+Tirage horizontal uni + : 22,5(10) 22,5(8,5)  
+Oiseau uni : 6,25(10) 6,25(7) 5(13) 5(10) 
+Curl debout: 17,5(9) 17,5(5) 15(5) 
+Curl incline : 15(6) 12,5(5) 
+
+06-08-26 PUSH
+Chest press : 100(5) 95(5) 90(5)
+Incline : 50(5) 45(6) 40(7)
+Écarte : 9(7) 9(5) 8(7) 
+Lateral raises : 8,75(15) 8,76(15) 7,5(8) 7,5
+Poulie corde lgp : 27,5(7) 27,5(7) 25(6) 
+Poulie barre : 32,5(6) 
+
+07-08-26 PULL
+Tirage vertical serré : 75(7) 75(4) 70(5)
+Low row : 105(9) 100(8) 100(8)
+Marteau poulie : 30(8) 30(6) 27,5(6) 
+Curl spider : 15 (6) 12,5(6) 10
+
+31-08-26 PUSH
+Incline : 60(5) 50(7) 50(5)
+Chest press : 90(3) 80(4) 75(5) 
+Lateral raises : 7,5(11) 6,25(11) 6,25(8) 5(11)
+Shoulder press : 65(5) 60(5) 55(5) 
+Triceps bench: 45(6) 40(6) 40(5)
+Triceps corde : 25(8) 22,5(8) 20 
+
+01-09-26 PULL
+Vertical traction : 90(8) 90(7) 90(7)
+Tirage corde : 22,5(7) 22,5(5) 20(7)
+Tirage horizontal uni : 27,5(14) 27,5(12) 
+Oiseau uni : 5(10) 5(10) 5(8)
+curl assis : 15(8) 15(5) 12,5(5(
+Curl incline : 10(6) 
+
+02-09-26 LEGS
+Leg extension : 70(7) 70(7) 70(6) 
+Leg curl : 65(7) 65(7) 65(6) 
+Leg press : 170(5) 160(5) 150(5)
+Adductor : 55(7) 55(7) 55(7)
+Calves : 180
+
+04-09-26 PUSH&PULL
+Chest press : 90(6) 85(5) 80(5)
+Écarte : 7(9) 8(6) 
+Vertical traction : 95(9) 95(7) 95(6) 
+Low row : 95(8) 95(7) 
+Lateral raises : 7(11) 7(6) 6,25(7) 
+Marteau : 15(9) 15(6) 12,5(5)
+Triceps barre : 30(12) 30(7) 
+
+07-09-26 PUSH 
+Incline : 62,5(3) 55(6) 50(5) 
+Chest press : 90(3,5) 80(5,5) 75(6) 
+Lateral raises : 8,75(6) 7,5(9,5) 7,5(8) 6,25(6)
+Shoulder press : 75(5) 70(4,75) 65(4)
+Bench triceps : 50(5) 40(5) 30
+Triceps corde : 30(5) 27,5(5) 
+
+08-09-26 PULL
+Vertical traction : 105(7) 105(5) 100(7)
+Tirage horizontal uni + : 15(9) 15(8) 15(7)
+Tirage corde : 25(6) 22,5(5,5) 22,5(5)
+Oiseau : 5(7) 5(5) 4(8) 4(6)
+Curl assis : 17,5(6) 17,5(4) 15(5)
+Curl incline : 12,5(6) 10(5) 7,5(7) 
+Abs : 35 35 
+
+09-09-26 LEGS 
+Squat : 70(8) 65(8) 65(6)
+Leg extension : 80(7) 80(6) 75(6)
+Leg curl : 75(5) 70(7) 70(5)
+Adductors : 60(7) 60(6) 55(6) 
+Calves : 
+
+10-09-26 PUSH
+Chest press : 100(5) 95(5) 90(3)
+Incline : 50(5) 40(6) 40(4,5) 
+Écarte : 9(4,5) 8(6) 7(8)
+Lateral raises : 8,75(8) 7,5(6) 6,25(6) 6,25(9) 
+Triceps corde lgp : 25(5) 22,5(5) 20(7)
+Triceps barre poulie : 32,5(5) 30(4,5) 
+
+11-09-26 PULL : 
+Tirage vertical serré : 75(3) 70(5) 60(5)
+Low row : 105(6,75) 100(7) 95(6)
+Face pull + : 20(14) 20 20(8) 20
+Marteau poulie : 30(6) 27,5(5) 22,5(86 
+Banc biceps uni : 12,5 10 10 
+ABS : 40 40 40 35
+
+14-09-26 PUSH :
+Incline : 62,5(3,5) 60(4) 55(4) 40(7)
+Chest press : 95(3) 85(4) 75(4) 
+Lateral raises : 8,75(7) 7,5(8,25) 6,25(10) 
+Shoulder press : 75(5) 70(4) 65(4) 
+JM triceps bench : 20 30(4,5) 22,5(7) 
+Triceps corde : 30(5) 25(8) 25(6,5)
+Dips : 5 
+
+15-09-26 PULL
+Vertical traction : 110(6) 105(8) 106(6) 
+Tirage corde : 27,5(6) 25(6) 22,5;6) 
+Tirage horizontal uni + : 17,5(9) 17,5(8) 17,5(7)
+Oiseau uni : 6,25(8) 6,25(7,5) 6,25(5)
+Curl assis : 17,5(8) 17,5(4)(1 debout triche) 15(5) (1 debout triche) 
+Curl incline : 12,5(5)
+Curl poulie : 10(5) 7,5(7)
+Abs : 40 40 35 
+
+16-09-26 LEGS
+Squat : 60(10) 80(5) 60(7)
+Leg extension : 80(9) 80(7) 80(5) 
+Leg curl : 75(6,5) 70(8,5) 70(5,5) 
+Adductors : 60(9) 60(6,5) 60(5,5)
+Calves : 200(10)
+
+17-09-26 PUSH
+Chest press : 100(6,25) 100(4,5) 95(4) 
+Incline : 50(5) 40(6,5) 35(7) 
+Écarte : 9(5) 8(7) 8(5) 
+Latéral raises : 7,5(8) 7,5(6) 6,25(10) 6,25(9,5)
+Triceps corde lgp : 25(6) 22,5(6) 21,25(6)
+Triceps barre poulie : 32,5(6) 30(5) 25(8) 
+Abs : 40 40 35 
+
+18-09-26 PULL
+Tirage vertical serré : 75(5) 70(5) 65(5)
+Low row : 105(7) 105(6) 100(6)
+Face pull + : 22,5(10) 22,5(8) 22,5(7) 22,5(6)
+Marteau poulie : 30(7) 30(4,5) 27,5(5,5) 
+Curl banc : 12,5(5) 10(7) 
+
+21-09-26 PUSH
+Incline : 62,(4,5) 60(5) 52,5(5)
+Chest press : 95(4) 90(4) 80(4) 
+Lateral raises : 8,75(9) 8,75(7) 7,5(7) 6,25(9) 
+Shoulder press : 75(5) 70(4,5) 65(4) 
+Triceps corde lgp : 25(4) 20(5) 20(6)
+Triceps corde : 30(5) 25(8,5) 
+
+22-09-26 PULL
+vertical traction :  110(9) 110(6,5) 105(6) 
+Tirage corde : 27,5(6,5) 25(6) 22,5(7)
+Tirage uni horizontal + : 20(8) 20(7) 20(6)
+Oiseau uni : 6,25(9) 6,25(8) 6,25(6) 6,25(5) 
+curl assis : 17,5(10 dont 2 triche debout) 17,5(5,5) 
+Curl poulie : 12,5(6,5) 10(10,5) 10(10)
+ABS : 40 40 35 
+
+23-09-26 LEGS 
+Squat : 60(8) 80(6) 80(5) 
+Leg extension : 80(10) 80(7) 80(6) 
+Leg curl : 75(7,5) 75(6) 70(6) 
+Adductors : 60(12) 60(8) 60(6) 
+Calves : 200(12) 200(8) 200(8) 
+
+24-09-26 
+Chest press : 100(7) 100(4,25) 95(4,25) 
+Incline : 50(5,5) 42,5(8) 42,5(5) 
+Écarte : 9(6) 9(4,5) 8(5,25) 
+Latéral raises : 7,5(10) 7,5(8) 7,5(6) 6,25(8) 
+Triceps corde lgp : 25(8) 25(6) 25(4) 
+Triceps barre poulie : 32,5(7) 32,5(5) 30(6) 
+
+25-09-26
+Tirage vertical serré : 75(6) 70(7) 70(4)
+Low row : 105(7) uni100(7) 1005(10)
+Face pull : 30(14) 35(12) 35 35 
+Marteau poulie : 30(8) 30(6,5) 30(4)
+Curl banc : 12,5(7) 12,5(5) 
+
+28-09-26 PUSH :
+Incline : 62,5(5) 60(5) 55(5))
+Chest press : 95(4) 90(4,5) 85(4)
+Lateral raises : 8,75(8) 8,75(7) 7,5(7) 6,25(11)
+Shoulder press : 75(5) 70(5) 65(4)
+Triceps lgp poulie : 25(7) 25(4) 22,5(7)
+Triceps corde : 30(7) 30(5) 25(10) 
+Abs : 45 45 40 35
+
+29-09-26 PULL
+Vertical traction : 110(10) 110(7) 110(5)
+Tirage corde : 27,5(7) 25(7) 22,5(6,5)
+Tirage horizontal uni + : 20(9) 20(8) 20(7)
+Oiseau uni : 7,5(7) 6,25(10) 6,25(9) 6,25(6) 
+Curl assis : 20(5) 17,5(7) 17,5(4) 
+Curl incline : 12,5(8) 12,5(6) 10
+
+30-09-26 LEGS 
+Squat : 80(7) 60(7) 60(7)
+Legs extension : 80(11) 80(8) 80(7)
+Leg curl : 75(8,5) 75(6,5) 70 (6)
+Adductors + : 2,5(11) 2,5(8) 2,5(6)
+Calves : 200(13) 200(9) 200
+
+01-10-26 PUSH
+Chest press : 100(7,5) 100(3) 95(4)
+Incline : 50(5,5) 45(6) 42,5(5) 
+Écarte : 9(7 pas très parfaite la 7e) 9(5) 8(6)
+Latéral raises : 7,5(10) 7,5(10) 7,5(6) 6,25(10)
+triceps lgp : 26,25(7) 26,25(4) 25(4) 
+Triceps barre poulie : 35(5) 32,5(7) 32,5(4) 
+ABS : 45 
+
+02-10-26 PULL
+Vertical traction serre : 75(6) 70(7) 70(6)
+Low row uni : 105(9) 105(8) 105(7) 
+Face pull avec banc incliné : 37,5(15) 37,5(13) 37,5(13) 37,5(12) 
+Marteau poulie : 32,5(4,5) 27,5(4,5) 25(5,5) 
+Curl banc : 15(5) 12,5(7) 12,5(4) 
+
+05-10-26 PUSH
+Incline : 62,5(5) 60(3) 55(5,5) 
+Chest press : 95(5,5) 90(4,75) 85(4) 
+Lateral raises : 8,75(10) 8,75(8) 7,5(10) 7,5(7) 
+Shoulder press : 75(5,5) 70(6) 70(3,5)
+Triceps lgp poulie : 25(4) j’ai refais 25(6) 25(4) 22,5(5) 
+Triceps corde : 30(7) 30(5) 25(8) 
+ABS : 45 45 40 40 
+
+06-10-26 PULL
+Vertical traction : 112,5(8) 112,5(7) 112,5(6) 
+Tirage corde : 27,5(8) 27,5(6) 25(6)
+Tirage horizontal uni + : 22,5(10) 22,5(9) 22,5(8) 
+Oiseau uni : 7,5(9) 7,5(5) 6,25(8) 6,25(8) 
+Curl assis : 20(5 + 2 debout) 17,5(5 + 2db) 15(
+Curl incline : 15(4,24) 12,5(5,5) 10(7) 
+
+07-10-26 LEGS
+Squat : 82,5(8) 82,5(6) 80(6)
+Legs extension : 80(12) 80(9) 80(8) 
+Leg curl : 80(5) 75(6) 70(8) 70(7)
+Adductors + : 5(10) 5(7) 5(5) 
+Calves + : 5(12) 5(8) 5
+
+08-10-26 PUSH 
+Chest press : 100(8) 100(5) 95(4,5) 
+Incline : 52,5(5) 50(4,5) 45(5) 
+Écarte : 9(7 parfait) 9(5) 8(6) 
+Lateral raises haltères : 7,5(15) 7,5(13) 7,5(12) 
+Triceps lgp : 27,5(5,5) 26,25(6) 26,25(4)
+Triceps barre poulie : 35(5) 32,5(6) 32,5(5) 
+Dips : 8
+Abs : 45 45 35 35
+
+09-10-26 PULL
+Traction : 8 6 6 5
+Low row : 110(9) 110(8) 110(7) 
+Face pull : 37,5(13) 42,5(10) 42,5(9) 42,5(8) 
+42,5(8) 
+Marteau poulie : 32,5(6) 30(5) 27,5(5) 
+Curl banc : 15(5) 12,5 12,5
+
+12-10-26 PUSH
+Incline : 62,5(5,5) 60(4) 55(5,5) 
+Chest pres : 95(6) 90(5) 85(4,10)
+Lateral raises : 8,75(12) 8,75(10) 7,5(10) 7,5(7) 
+Shoulder press : 75(6) 70(5) 70(3)
+Triceps lgp poulie : 27,5(4) 25(6) 25(4)
+Triceps corde : 30(8) 30(5) 27,5(7) 
+ABS : 45(10) 45(6,25) 40(5) 35(7)
+
+13-10-26 PULL
+Vertical traction : 115(7) 115(5) 115(4) 
+Tirage corde : 30(5) 27,5(6) 27,5(4)
+Tirage horizontal uni + : 25(7) 25(6) 25(5)
+Oiseau uni : 6,25(12) 6,25(10) 6,25(10() 6,25(6)
+Curl assis : 20(5+ 3dbt) 17,5(7) 17,5(5) 
+Curl incline : 15(7) 15(6)
+
+14-10-26 LEGS 
+Squat : 85(6) 85(4) 80(5) 
+Leg extension uni : 40(6) 40(7) 45(7)
+Leg curl : 80(6,5) 80(4) 75(5,5) 70(6) 
+Adductors + : 7,5(9) 7,5(6) 7,6(5) 
+Calves + : 7,5(10) 7,5(8) 7,5(8) 7,5(7)
+Abs : 45(10) 40(9) 40(6) 
+
+15-10-26 PUSH
+Chest press : 105(4) 100(6) 95(4) 
+Incline : 52,5(5,5) 50(5,5) 47,5(5)
+Écarte : 9(8) 9(5) 9(4) 
+Lateral raises dumbbells : 10(12) 7,5(15) 7,5(12) 7,5(12( 
+Triceps lgp : 27,5(6) 26,25(6) 26,25(4)
+Triceps barre : 35(7) 35(6) 35(4) 
+
+16-10-26 PULL
+Traction : 10 7 5 4
+Low row : 112,5(9) 112,5(7) 112(6) 
+Face pull : 40(16) 40(13) 42,5(12) 42,5(11) 
+Marteau poulie : 32,5(8) 32,5(5,25) 30(5)
+Curl banc : 15(6) 12,5(7) 12,5(5)
+ABS : 
+
+19-10-26 PUSH
+Incline : 62,5(7) 62,5(4) 55(5) 
+Chest press : 95(6,5) 95(4) 90(4) 
+Lateral raises : 8,75(14) 8,75(11) 8,75(10) 8,75(7)
+Shoulder press : 75(6) 75(4) 70(4) 
+Triceps lgp poulie : 27,5(6) 27,5(4) 25(6)
+Triceps corde : 32,5(5) 30(5,5) 30(7) 
+ABS : 45(11) 45(6,25) 40(5) 40(4) 
+
+20-10-26 PULL
+Vertical traction : 115(8) 115(5) 115(4) 
+Tirage corde : 30(6) 27,5(4,5) 27,5(4,5)
+Tirage horizontal uni + : 25(8) 25(7) 25(5)
+Oiseau uni : 7,5(5) 6,25(12) 6,25(6) 6,25(6)
+Curl assis : 20(6+ 4dbt) 20(5 +1dbt) 17,5(4 3dbt) 
+Curl incline : 15(7) 15(6,5) 15(4) 
+
+21-10-26 LEGS 
+Squat : 85(7) 85(4) 80(5) 
+RDL : 80(6) 85(10) 100(5)
+Leg curl : 80(3,5) 75(4) 70(4)
+Leg extension uni : 45(8) 45(7) 45(7)
+Adductors + : 7,5(11) 7,5(7) 7,6(5) 
+Calves + : 7,5(13) 7,5(9) 7,5(7) 7,5(7)
+Abs : 45(10) 40(9) 40(6) 
+
+22-10-26 PUSH
+Chest press : 105(5) 100(3,5) 95(4) 
+Incline : 52,5(5) 50(5,5) 47,5(5,5)
+Écarte : 10q(5) 9(5) 9(4) 
+Lateral raises dumbbells : 10(14,5) 7,5(15) 7,5(12) 7,5(10)
+Triceps lgp : 27,5(8) 26,25(6,5) 26,25(6)
+Triceps barre : 35(7) 35(6) 35(5)a
+
+23-10-26 PULL
+Traction : 11 7 5 4
+Low row : 115(7,5) 115(7) 112(6) 
+Face pull : 47,5(15) 47,5(11) 47,5(11) 47,5(10) 
+Marteau poulie : 37,5(7,5) 37,5(5) 37,5(4,5)
+Curl banc : 15(7) 15(4) 12,5(5)
+ABS : 45 45 40 
+
+26-10-26 PUSH
+Incline : 62,5(6) 62,5(3,5) 55(6) 
+Chest pres : 95(6,5) 95(3,5) 90(4,10)
+Lateral raises : 10(9) 8,75(11) 8,75(11) 8,75(9)
+Shoulder press : 75(7) 75(5) 70(5) 
+Triceps lgp poulie : 27,5(7) 27,5(4) 25(5)
+Triceps corde : 32,5(7pas très parfaite) 30(7) 28,75(6) au
+ABS : 45(11) 45(6,25) 40(5) 40(4) 
+
+27-10-26 PULL
+Vertical traction : 117,5(7) 115(5) 112,5(6) 
+Tirage corde : 30(6) 27,5(5,5) 25(6)
+Tirage horizontal uni + : 27,5(8) 27,5(6) 25(6)
+Oiseau uni : 7,5(7) 7,5(5) 6,25(7) 6,25(7)
+Curl assis : 20(7+ 3dbt) 20(4 +2dbt) 17,5(4 1dbt) 
+Curl incline : 15(7) 15(6,5) 15(4) 
+
+28-10-26 LEGS sunzida 
+Squat : 87,5(5) 85(5) 80(6) 
+RDL : 80(10) 80(8) 100(5)
+Leg extension uni : 50(8) 45(7) 45(7)
+Leg curl : 80(4,5) 70(6) 65(5)
+Adductors + : 10(8) 10(4,5) 7,6(5) 
+Calves + : 7,5(13) 7,5(9) 7,5(7) 7,5(7)
+Abs : 45(10) 40(9) 40(6) 
+
+29-10-26 PUSH
+Chest press : 105(6) 100(4) 95(4) 
+Incline : 52,5(5) 50(5) 47,5(5,5)
+Écarte : 10(6) 9(6) 9(4) 
+Lateral raises dumbbells : 10(15) 10(12) 7,5(13) 7,5(12)
+Triceps lgp : 30(6) 27,5(6) 27,5(4) 
+Triceps barre : 35(7) 35(6) 35(5)a
+
+30-10-26 PULL
+Traction : 12,5 7 5 
+Low row : 115(7,5) 115(8) 112(6) 
+Face pull : 50(14) 50(12) 50(11) 50(10) 
+Marteau poulie : 37,5(8) 37,5(5) 37,5(4,5)
+Curl banc : 15(7) 15(4) 12,5(5)
+ABS : 45 45 40 s
+
+02-11-26 PUSH
+Incline : 62,5(7) 60(5,5) 55(5,5) 
+Chest press : 95(6,5) 90(6) 85(4,75) 
+Lateral raises : 8,75(15) 8,75(12) 8,75(9) 8,75(6)
+Shoulder press : 75(7) 75(1) 65(4) 65(3)
+Triceps lgp poulie : 27,5(7) 27,5(5) 25(6)
+Triceps corde : 32,5(6) 32,5(5) 30(5) 
+ABS : 45(12) 45(6,25) 40(6,5) 40(4) 
+
+03-11-26 PULL
+Vertical traction : 117,5(8) 117,5(5) 115(5) 
+Tirage corde : 30(7) 27,5(6) 25(6)
+Low row : 115(7,5) 115(8) 112(6) 
+Oiseau uni : 7,5(7) 7,5(5) 6,25(11) 6,25(111)
+Curl assis : 20(6+ 4dbt) 20(7dbt) 20(4 1dbt) 
+Curl incline : 15(9) 15(6,5) 15(4) qd
+
+04-11-26 PUSH
+Chest press : 105(7) 100(5) 95(4) 
+Incline : 52,5(5,5) 50(5) 47,5(6)
+Écarte : 10(7) 9(7) 9(5,5) 
+Lateral raises dumbbells : 10(17) 10(15) 10(12) 10(10)
+Triceps lgp : 30(7) 27,5(7) 27,5(4) 
+Triceps barre : 35(8) 35(6) 35(5)
+Abs : 45(14) 45(8(
+
+5-11-26 PULL
+Lat pull uni : 30(12) 30(10) 30(9) 
+Low row : 115(9) 115(7) 112,5(8) 
+Face pull : 52,5(13) 52,5(12) 52,5(11) 52,5(10) 
+Marteau poulie : 40(7) 37,5(6) 37,5(5)
+Curl banc : 15(7) 12,5(8) 12,5(7)
+ 
+6-11-26 LEGS sunzida 
+Squat : 87,5(7) 85(6) 80(6) 
+RDL : 80(10) 80(8) 100(5)
+Leg extension uni : 55(5) 50(6) 45(7)
+Leg curl : 80(5) 70(7) 70(5,75) 65(6) 
+Adductors + : 12,5(7) 10(8) 7,6(5) 
+Calves + : (13) 10(9) 7,5(7) 7,5(7)
+Abs : 45(10) 40(9) 40(6) 
+
+09-11-26 PUSH
+Incline : 65(2) 62,5(4,5) 60(4) 50
+Chest press : 95(7) 95(4) 90(5) 
+Lateral raises : 10(7) 8,75(12) 8,75(10) 8,75(9)
+Shoulder press : 77,5(5,5) 75(4,5) 70(5)
+Triceps lgp poulie : 27,5(5) 27,5(5) 20(4)
+Triceps corde : 32,5(7) 32,5(6) 32,5(5) 
+ABS : 50(8) 45(9) 40(8) 40(4) 
+
+10-11-26 PULL
+Vertical traction : 120(5,5) 117,5(5) 115(6) 
+Tirage corde : 30(7) 27,5(6) 25(6)
+Low row : 117,5(7) 115(8) 112(6) 
+Oiseau uni : 7,5(7) 7,5(5) 6,25(11) 6,25(111)
+Curl : 20(7dbt) 20(6dbt) 17,5(5) 
+Curl incline : 17,5(4) 15(6,5) 15(4) qd
+
+12-11-26 LEGS 
+Squat : 87,5(9) 87,5(7) 80(6) 
+RDL : 80(10) 80(8) 100(5)
+Leg extension uni : 55(5) 50(6) 45(7)
+Leg curl : 80(6) 75(7) 70(7) 65(6) 
+Adductors + : 12,5(7) 10(8) 7,6(5) 
+Calves + 15 : +12,5(12) 15(9) 7,5(7)
+Abs : 45(10) 40(9) 40(6) 
+
+14-11-26 PUSH
+Chest press : 105(6) 100(5) 95(6) 
+Incline : 52,5(5,5) 50(5) 47,5(7)
+Écarte : 10(7) 9(7) 9(5,5) 
+Lateral raises dumbbells : 12,5(11 tres mal exécuté) 10(16) 10(13) 10(10)
+Triceps lgp : 30(7) 27,5(7) 27,5(4) 
+Triceps barre : 36,25(5) 35(7) 35(5)
+Abs : 45(14) 45(8(
+
+13-11-26 PULL
+Lat pull uni : 35(7) 32,5(7) 30(7) 
+Low row : 117,5(7) 117,5(7) 115(8) 
+Face pull : 55(13) 55(15) 55(11) 55(9) 
+Marteau poulie : 50(6,5) 47,5(5) 40(6) baisser les poids la prochaine fois comme la semaine d’avant c’était une erreur cette semaine 
+Curl banc : 15(8) 15(6) 12,5(8)
+
+16-11-26 PUSH
+Incline : 65(5) 60(4,5) 55(6)
+Chest press : 95(6,5) 92,5(5) 90(5) 
+Lateral raises : 10(8) 8,75(15) 8,75(12) 8,75(9)
+Shoulder press : 77,5(6,5) 77,5(6) (on passe a seulement 2 series pour sp) 
+Triceps lgp poulie (bas) : 27,5(3) 22,5(5) 20(7) 20(4) (exception 4 series comme j’ai fais que 3rep au début) 
+Triceps corde : 32,5(6,5) 31,25(5) 31,25(7) 
+ABS : 50(9) 45(9) 40(6) 40(4) 
+
+17-11-26 PULL
+Vertical traction : 120(7) 120(4,5) 115(7) 
 Tirage corde : 30(9) 30(5) 27,5(5)
-Low row : 117,5(10) 117,5(9) 117,5(6)
+Low row : 117,5(9) 117,5(8) 112(d6) 
+Oiseau uni : 7,5(7) 7,5(5) 6,25(11) 6,25(111)
+Curl : 20(8) 20(7) 17,5(6) 
+Curl incline : 17,5(6) 15(7) 15(4) qd
+
+18-11-26 LEGS 
+Squat : 85(7) bonne exécution 85(5) 80(8) 
+Leg extension uni : 55(6) 50(8) 50(6)
+Leg curl : 80(6,5) 75(7) 75(5,25) 70(5,75)
+Adductors + : 12,5(8) 12,5(7) 12,5(6)
+Calves + 15 : +12,5(13) 12,5(9) 7,5(7)
+Abs : 50(10,5) 45(10) 40(6) 
+
+19-11-26 PUSH
+Chest press : 105(6) 100(4,5) 95(5) (pas ouf la perf mais bonne exécution) 
+Incline : 52,5(5) 50(5) 47,5(7)
+Écarte : 10(8) 10(7) 10(5) 
+Lateral raises dumbbells : 12,5(10 mal exécuté) 10(12) 10(11) 10(10)
+Triceps lgp (bas) : 27,5(4) 22,5(7) 22,5(4) 
+Triceps barre : 36,25(6) 35(6) 35(5)
+
+20-11-26 PULL
+Lat pull uni : 35(10) 35(6,75) 32,5(7) 
+Low row : 117,5(8) 117,5(7) 115(8) 
+Face pull : 52,5(13) 52,5(11) 55(7) 55(9) 
+Marteau poulie : 47,5(5,5) 45(5) 40(5)
+Curl banc : 15(8) 15(6) 12,5(8)
+ABS : 50(12) 45 40
+
+27-11-26 PUSH
+Chest press : 105(4,5) 100(4,5) 90(4) (pas ouf la perf mais bonne exécution) 
+Incline : 52,5(4) 45(6,5) 40(6)
+Écarte : 10(4) 9(6) 9(5) 
+Lateral raises  uni : 7,5(10) 7,5(7) 7,5(7) 6,25(7)
+Triceps lgp (bas) : 25(7) 22,5(5) 22,5(4) 
+Triceps corde : 32,5(6) 30(5) 30(5)
+
+28-11-26 PULL
+Vertical traction : 120(7) 120(4,5) 115(7) 
+Tirage corde : 30(7) 27,5(6) 27,5(5)
+Low row : 115(9) 115(8) 115(8) 
+Face pull : 52,5(12) 52,5(9) 52,5(8) 52,5(7)  
+Curl banc : 15(8) 15(6)
+Curl incline : 15(5) 12,5(6)
+Marteau : 27,5(7) 42,5(4) 42,5(4) 
+Abs : 45 50 
+
+30-11-26 PUSH
+Chest press : 105(6)dur la fin 100(4) 95(4) 
+Écarte : 10(8) 10(6) 9(6) 
+Lateral raises : 10(8) 10(6) 10(5) 8,75(11)
+Shoulder press : 77,5(6,5) 75(5) (on passe a seulement 2 series pour sp) 
+Triceps lgp poulie (bas) : 25(4) 22,5(4) 21,25(5,25)
+Triceps corde : 32,5(7) 31,25(6) 30(6) 
+ABS : 50(10) 45(10) 40(10) 40(4) 
+
+01-12-26 PULL
+Vertical traction : 120(9) 120(6) 115(6) 
+Tirage corde : 30(9) 30(5) 27,5(5)
+Low row : 117,5(10) 117,5(9) 117,5(6) 
 Oiseau uni : 7,5(8) 7,5(6) 6,25(6) 6,25(5)
-Curl : 20(8) 20(5) 20(4)
+Curl : 20(8+2debout) 20(5 2) 20(4 2) 
 Curl incline : 17,5(6) 15(5,5) 12,5(5)
-02-12-26 LEGS
-Squat : 85(7) 75(7) 60(9)
+
+02-12-26 LEGS 
+Squat : 85(7) moyenne execution 90degre 75(7) 60(9) 
 Leg extension uni : 55(6) 50(5) 45(5)
 Leg curl : 80(6) 75(6,25) 70(9) 70(5,75)
 Adductors + : 12,5(8,75) 12,5(6) 12,5(6)
-Calves + : 12,5(13) 12,5(9) 7,5(7)
-Abs : 50(12,5) 45(9) 40(8)
+Calves + 15 : +12,5(13) 12,5(9) 7,5(7)
+Abs : 50(12,5) 45(9) 40(8) 
+
 03-12-26 PUSH
-Écarte : 11(7) 11(4) 10(5)
+Écarte : 11(7) la chaise reculait 11(4) parfait j’ai bloqué le banc avec une haltère 22 10(5) 
 Incline : 60(4) 52,5(5) 45(7,5)
-Chest press : 95(4) 90(5)
-Lateral raises poulie : 10(8) 7,5(8) 7,5(7) 7,5(7)
-Triceps lgp : 25(5) 22,5(5) 21,25(5)
+Chest press : 95(4) 90(5) 
+Lateral raises poulie : 10(8) 7,5(8) 7,5(7) 7,5(7) je suis allé à l’échec que à la 1ere serie 
+Triceps lgp (bas) : 25(5) 22,5(5) 21,25(5) 
 Triceps barre : 36,25(7) 35(6) 35(5)
+
 04-12-26 PULL (72,9KG)
-Lat pull uni : 36,25(10) 36,25(7) 32,5(10)
-Low row : 120(9) 120(7) 120(7)
+Lat pull uni : 36,25(10) 36,25(7) 32,5(10) 
+Low row : 120(9) 120(7) 120(7) 
 Face pull : 55(14) 55(13) 55(9)
 Marteau poulie : 47,5(7) 45(5) 40(5)
 Curl banc : 15(8) 15(6) 12,5(9)
-ABS : 50(13) 45(11)`;
+ABS : 50(13) 45(11) 
+
+07-12-26 PUSH
+Chest press : 105(5)dur la fin 100(4) 95(4) 
+Écarte : 10(8) 10(5) 9(5,5) 
+Lateral raises : 10(10) 7,5(11) 7,5(9) 7,5(11)
+Shoulder press : 77,5(6,5) 75(4,5) (on passe a seulement 2 series pour sp) 
+Triceps lgp poulie (bas) : 25(5) 22,5(5) 21,25(6)
+Triceps corde : 32,5(7,5) 32,5(6) 31,25(7) 
+ABS : 50(12) 45(10) 45(9) 40(10) cq
+
+08-12-26 PULL (72,3)
+Vertical traction : 120(10) 120(7) 115(6,5-) 
+Tirage corde uni : 10(11,5) 7,5(10) 7,5(7,5)
+Low row : 120(7) 120(5) 115(6) 
+Oiseau uni : 7,5(9) 7,5(7) 7,5(5) 6,25(61 qr)
+Curl : 20(7+2debout) 20(4 3) 17,5(5 3) 
+Curl incline : 17,5(5,10) 15(7) 12,5(5)
+
+09-12-26 LEGS 
+Squat : 70(9) 80(6) 75(5) 
+Leg extension uni : 55(6) 50(6) 45(5)
+Leg curl : 80(7) 80(5) 75(5,5) 70(6,25 )
+Adductors + : 12,5(9) 12,5(7) 12,5(6)
+Calves  : +12,5(12) 12,5(8) 7,5(7)
+Abs : 50(12,5) 45(9) 40(8) 
+
+10-12-26 PUSH 73,4
+Écarte : 11(8) 11(5) 10(5) 
+Incline : 60(4,5) 52,5(6) 45(7,5)
+Chest press : 95(4,5) 90(4,75) 
+Lateral raises poulie : 10(11) 10(7) 7,5(10) 7,5(7)
+Triceps lgp (bas) : 22,5(6) (je me suis trompé de poids) 22,5(6) 20(7) 
+Triceps barre : 36,25(7) 35(7) 35(5)
+
+11-12-26 PULL (73,4kg)
+Lat pull uni : 37,5(9) 37,5(8) 37,5(7) 
+Low row : 120(10) 120(8) 120(7) 
+Face pull : 57,5(14) 57,5(11) 57,5(10)
+Marteau poulie : 47,5(8) en se basculant 45(5,5) 40(6,75)
+Curl banc : 15(10) 15(7) 12,5(9)
+
+14-12-26 PUSH
+Chest press : 105(6) 100(5) 95(6) 
+Écarte : 11(4) 10(6) 9(8) 
+Lateral raises : 10(12) dur a finir cetait dur 7,5(11) 7,5(10) 7,5(8)
+Shoulder press : 77,5(7,5) 75(5)
+Triceps lgp poulie (bas) : 25(5) la dernière rep mal exécuté  22,5(6) 21,25(6)
+Triceps corde : 32,5(7,5) 32,5(6) mal exécuté 31,25(7) 
+ABS : 50(12,5) 45(10) 45(7) 40(10) cq
+
+15-12-26 PULL (72,9)
+Vertical traction : 120(9,5) 120(7) 115(6)
+Tirage corde uni : 11,25(9) 11,25(6) 10(5,75)
+Low row : 120(10) 120(7) 120(6) 
+Oiseau uni : 7,5(10) 7,5(9) 7,5(6) 6,25(8) 
+Curl : 20(6,5 4) 20(4 3) 17,5(6 3) 
+Curl incline : 17,5(5,10) 15(7) 12,5(5)
+
+16-12-26 LEGS 
+Squat : 80(8) 80(5) 70(7) 
+Leg extension uni : 55(8) 55(6) 50(6)
+Leg curl : 80(7) 80(5) 70(7,25) 70(6A)
+Adductors + : 15(9) 15(6) 12,5(6)
+Calves  : +15(12) 15(10) 15(6,25)
+Abs : 50(12,5) 45(12) 40(8) 
+
+17-12-26 PUSH 72,45
+Écarte : 11(8) dur 11(4,5) dur 10(6)dur 
+Incline : 60(4) 52,5(6) 45(8)
+Chest press : 95(5,5) 90(5) 
+Lateral raises poulie : 10(12) 10(9) 7,5(12) 7,5(9)
+Triceps lgp (bas) : 25(7) 22,5(7) 21,25(7) 
+Triceps barre : 36,25(7) 35(7) 35(5)
+
+18-12-26 PULL (73)
+Lat pull uni : 40(8) 40(6) 36,25(10) 
+Low row uni : 122,5(7,5) 120(8) 120(7) 
+Face pull : 60(14) 60(10,5) 57,5(10)
+Marteau poulie : 47,5(8,25) en se basculant 45(7,5) 42,5(6,5) (temps de repos long pour cet exo) 
+Curl banc uni : 17,5(4 + 1supported) 15(7 1) 15(5 1)
+Abs : 50(10) 45(12) 40(10) 
+
+21-12-26 PUSH 73,7
+Chest press : 105(6,5) 100(5,5) 95(6) 
+Écarte : 11(5) 10(6) 9(8) 
+Lateral raises : 10(12) dur a finir cetait dur 7,5(12,5) 7,5(11,5) 7,5(9)
+Shoulder press : 77,5(7) execution rapide 75(4)tension parfaite mais moins que la semaine dernière 5 
+Triceps lgp poulie (bas) : 25(5)dure  22,5(6) 21,25(6) dure 
+Triceps corde : 32,5(7) 30(6) 30(5) 
+Dips : 6 
+ABS : 50(14) 50(8) 45(7)`;
 
 /* Modèles de base demandés (utilisés au départ, puis mis à jour automatiquement dès qu'une séance est modifiée/validée) */
 const DEFAULT_TEMPLATES={
@@ -179,13 +1799,13 @@ function parse(text){
 const variant=s=>{if(s.name)return s.name;const has=re=>s.ex.find(e=>re.test(e.n));
  if(s.t=='LEGS')return'Legs';
  if(s.t=='PULL')return has(/vertical/i)?'Pull A':'Pull B';
- const c=has(/chest/i);return c&&Math.max(...c.sets.map(x=>x[0]))>=100?'Push B':'Push A'};
+ return has(/shoulder|military/i)?'Push A':'Push B'};
 const key=s=>s.p?'p'+s.d:s.d+s.t;
 const today=()=>{const n=new Date();return new Date(n-n.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 function currentWeekId(){const x=new Date(today()+'T12:00Z');x.setUTCDate(x.getUTCDate()-(x.getUTCDay()+6)%7);return x.toISOString().slice(0,10)}
 function poids(){const m={};all().forEach(s=>{if(s.bw)m[s.d]=s.bw});Object.values(data).filter(s=>s.p).forEach(s=>{if(s.del)delete m[s.d];else m[s.d]=s.bw});return Object.entries(m).sort()}
 
-let db,col,data={},view='home',draft=null,sel='',msg='',status='Enregistré sur ce téléphone',calendarOpen=false,calendarMonth=today().slice(0,7),progressMode='both';
+let db,col,data={},view='home',draft=null,sel='',msg='',status='Enregistré sur ce téléphone',calendarOpen=false,calendarMonth=today().slice(0,7),progressMode='both',progressType='';
 let progressPeriod='all',progressDates={start:'',end:''};
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){msg='Impossible d’enregistrer sur ce téléphone.'}};
@@ -499,14 +2119,18 @@ function render(top){
  }
  if(view=='prog'){
   const sessions=all(),{start,end}=progressBounds();
-  const names=[...new Set(sessions.flatMap(s=>s.ex.map(e=>e.n)))].sort();
-  if(!names.includes(sel))sel=names.includes('Chest press')?'Chest press':names[0];
-  const pts=sessions.filter(s=>(!start||s.d>=start)&&(!end||s.d<=end)).flatMap(s=>s.ex.filter(e=>e.n==sel&&e.sets.length).map(e=>{
+  const types=[...new Set([...ORDER,...sessions.map(variant)])].filter(v=>sessions.some(s=>variant(s)==v));
+  if(!types.includes(progressType))progressType=sessions.length?variant(sessions.at(-1)):'';
+  const same=sessions.filter(s=>variant(s)==progressType);
+  const names=[...new Set(same.flatMap(s=>s.ex.filter(e=>e.sets.length).map(e=>e.n)))].sort();
+  if(!names.includes(sel))sel=same.at(-1)?.ex.find(e=>e.sets.length)?.n||names[0];
+  const chips=`<div class="chips" role="group" aria-label="Type de séance">${types.map(v=>`<button data-a="ptype" data-v="${esc(v)}" aria-pressed="${v==progressType}">${esc(v)}</button>`).join('')}</div>`;
+  const pts=same.filter(s=>(!start||s.d>=start)&&(!end||s.d<=end)).flatMap(s=>s.ex.filter(e=>e.n==sel&&e.sets.length).map(e=>{
    const weight=Math.max(...e.sets.map(([load])=>load));
    const reps=e.sets.filter(([load,count])=>load===weight&&Number.isFinite(count)).map(([,count])=>count);
    return {s,e,weight,reps:reps.length?Math.max(...reps):null}
   }));
-  h=`<h1>Progression</h1>`+progressFilters(names)+progressChart(pts,Boolean(start||end))+
+  h=`<h1>Progression</h1>`+chips+progressFilters(names)+progressChart(pts,Boolean(start||end))+
   pts.reverse().map(p=>`<div class="c"><b>${dfr(p.s.d)}</b> <span class="m">${variant(p.s)}</span><div class="n" style="font-size:1.25rem">${show(p.e.sets)}</div></div>`).join('')
  }
  if(view=='poids'){
@@ -521,6 +2145,7 @@ function render(top){
   else h+=`<details class="c"><summary>Importer des notes</summary><p class="m">Colle ici le texte de l’appli Notes. Chaque séance commence par une ligne comme « 05-10-26 PUSH ».</p><textarea id="imp" rows="6"></textarea><div class="row"><button data-a="imp">Importer</button></div></details>`+
   all().reverse().map(s=>`<details id="seance-${esc(key(s))}" class="c" style="--t:var(--${s.t})"><summary><b>${variant(s)}</b>, ${dfr(s.d)}</summary>${s.ex.map(e=>`<pre><b>${esc(e.n)}</b>  ${show(e.sets)}${com(e.note)?'\n💬 '+esc(com(e.note)):''}</pre>`).join('')}<div class="row"><button data-a="edit" data-v="${key(s)}">Modifier</button><button data-a="del" data-v="${key(s)}">Supprimer</button></div></details>`).join('')
  }
+ document.body.classList.toggle('seance',view=='home'||view=='go');
  a.innerHTML=(msg?`<p class="c" role="status">${esc(msg)}</p>`:'')+h;
  $('nav').innerHTML=[['home','Séance'],['prog','Progression'],['poids','Poids'],['hist','Historique']].map(([v,t])=>`<button data-a="nav" data-v="${v}" aria-current="${view==v||(v=='home'&&view=='go')}">${t}</button>`).join('');
  renderDock();
@@ -608,6 +2233,7 @@ document.addEventListener('click',async e=>{
  if(a=='pesee'){const d=$('pd').value,k=num($('pk').value);if(!d||k<30||k>250){msg='Indique une date et un poids en kg.';return render(true)}await put({p:1,d,bw:k});msg='Poids enregistré 💪';return render(true)}
  if(a=='delp'){await put({p:1,d:v,del:1});return render()}
  if(a=='rest'){const w=week();w.days[i].on=!w.days[i].on;w.days[i].boss=w.days[i].on;store('semaine',w);return render()}
+ if(a=='ptype'){progressType=v;return render()}
  if(a=='resume'){view='go';return render(true)}
  if(a=='plus'){const s=draft.ex[i].sets;s.push([s.at(-1)?.[0]||'',''])}
  if(a=='minus')draft.ex[i].sets.pop();
