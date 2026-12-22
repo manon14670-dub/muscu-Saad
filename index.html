@@ -2,7 +2,6 @@
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Carnet de salle</title>
-<meta name="claude:search" content="Un carnet d’entraînement de musculation pour téléphone. On note ses séries, on revoit la dernière performance de chaque exercice et on suit sa progression en graphique. Il permet aussi d’importer des notes de séances.">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#eceef1;--card:#fff;--ink:#14171c;--mut:#626a76;--line:#d9dde3;--PUSH:#c92f36;--PULL:#d96b00;--LEGS:#c99700;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
@@ -113,6 +112,8 @@ body.has-dock-both main{padding-bottom:215px}
 body.seance .go{box-shadow:0 0 0 1px var(--line)}
 </style></head><body><main id="app"></main><div id="dock"></div><nav id="nav"></nav>
 <script>
+const FB_BASE='https://muscu-saad-default-rtdb.europe-west1.firebasedatabase.app';
+
 const SEED=`31-08-25 (pecs biceps)
 Bench press : 20 40 40 40
 Incline : 30 30 30 30
@@ -1766,7 +1767,15 @@ Shoulder press : 77,5(7) execution rapide 75(4)tension parfaite mais moins que l
 Triceps lgp poulie (bas) : 25(5)dure  22,5(6) 21,25(6) dure 
 Triceps corde : 32,5(7) 30(6) 30(5) 
 Dips : 6 
-ABS : 50(14) 50(8) 45(7)`;
+ABS : 50(14) 50(8) 45(7)
+ 
+22-12-26 PULL (72,5)
+Vertical traction : 120(9,5) 120(7) 115(7)
+Tirage corde uni : 11,25(11,5) 11,25(8) 11,25(7)
+Low row : 122,5(8) 122,5(6) 120(7)
+Oiseau uni : 7,5(11) 7,5(10) 7,5(6,5) 6,25(7,5)
+Curl : 20(7,3) 20(4,2) 17,5(7)
+Curl incline : 17,5(5,5) 15(7) 12,5(8)`;
 
 /* Modèles de base demandés (utilisés au départ, puis mis à jour automatiquement dès qu'une séance est modifiée/validée) */
 const DEFAULT_TEMPLATES={
@@ -1811,7 +1820,7 @@ const today=()=>{const n=new Date();return new Date(n-n.getTimezoneOffset()*6e4)
 function currentWeekId(){const x=new Date(today()+'T12:00Z');x.setUTCDate(x.getUTCDate()-(x.getUTCDay()+6)%7);return x.toISOString().slice(0,10)}
 function poids(){const m={};all().forEach(s=>{if(s.bw)m[s.d]=s.bw});Object.values(data).filter(s=>s.p).forEach(s=>{if(s.del)delete m[s.d];else m[s.d]=s.bw});return Object.entries(m).sort()}
 
-let db,col,data={},view='home',draft=null,sel='',msg='',status='Enregistré sur ce téléphone',calendarOpen=false,calendarMonth=today().slice(0,7),progressMode='both',progressType='';
+let data={},view='home',draft=null,sel='',msg='',status='Connexion au cloud…',calendarOpen=false,calendarMonth=today().slice(0,7),progressMode='both',progressType='';
 let progressPeriod='all',progressDates={start:'',end:''},progressExNames=[];
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){msg='Impossible d’enregistrer sur ce téléphone.'}};
@@ -1820,7 +1829,11 @@ let templates=load('modeles',{});
 let restTimes=load('repos',{}); // { 'Nom exercice': secondes cible }
 const DEFAULT_REST=180; // 3 minutes par défaut
 const getRest=n=>Number.isFinite(restTimes[name(n)])?restTimes[name(n)]:DEFAULT_REST;
-const setRest=(n,sec)=>{restTimes[name(n)]=Math.max(15,Math.min(600,sec));store('repos',restTimes)};
+const setRest=(n,sec)=>{
+ restTimes[name(n)]=Math.max(15,Math.min(600,sec));
+ store('repos',restTimes);
+ pushCloud('repos',restTimes);
+};
 const fmtTime=sec=>{sec=Math.max(0,Math.floor(sec));const m=Math.floor(sec/60),s=sec%60;return `${m}:${String(s).padStart(2,'0')}`};
 let timer={active:false,done:false,startAt:0,dur:DEFAULT_REST,exName:'',int:null};
 let wheelState=null; // {exName, idx, m, s}
@@ -1831,10 +1844,22 @@ const last=(n,v,max='9999')=>{const l=all().filter(s=>s.d<max).reverse();const f
 const dfr=d=>new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'});
 const show=a=>a.map(([w,r])=>w?fr(w)+(r!==''?' × '+fr(r):''):fr(r)+' reps').join(' · ');
 
+/* Sauvegarde automatique d'une clé secondaire dans Firebase */
+async function pushCloud(path,val){
+ try{
+  await fetch(`${FB_BASE}/${path}.json`,{
+   method:'PUT',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify(val)
+  });
+ }catch(e){}
+}
+
 /* Sauvegarde automatique du modèle d'une séance (ordre + exercices) */
 function saveTemplate(v,t,exList){
  templates[v]={t,ex:exList.map(n=>name(n)).filter(Boolean)};
  store('modeles',templates);
+ pushCloud('modeles',templates);
 }
 
 /* Récupère la liste des exercices à proposer pour une séance donnée */
@@ -1847,8 +1872,22 @@ function getTemplate(v){
  return p?{t:p.t,ex:p.ex.map(e=>e.n)}:{t:/pull/i.test(v)?'PULL':/leg/i.test(v)?'LEGS':'PUSH',ex:[]};
 }
 
-async function put(s){mine[key(s)]=s;store('carnet',mine);merge();
- if(col)try{await col.doc(key(s)).set({j:JSON.stringify(s)});status='Sauvegardé en ligne'}catch(e){status='Enregistré sur ce téléphone uniquement'}}
+async function put(s){
+ mine[key(s)]=s;
+ store('carnet',mine);
+ merge();
+ try{
+  const r=await fetch(`${FB_BASE}/carnet/${encodeURIComponent(key(s))}.json`,{
+   method:'PUT',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify(s)
+  });
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  status='Sauvegardé en ligne';
+ }catch(e){
+  status='Enregistré sur ce téléphone uniquement';
+ }
+}
 
 const ORDER=['Push A','Pull A','Legs','Push B','Pull B'],DAYS=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
 function week(){
@@ -2328,13 +2367,36 @@ let dot;
 const tip=e=>{if(e.defaultPrevented)return;const c=e.target.closest('[data-tip]');if(!c)return;dot?.setAttribute('stroke','transparent');dot=c;c.setAttribute('stroke','var(--ink)');$('tip').textContent=c.dataset.tip};
 document.addEventListener('pointerover',tip);document.addEventListener('click',tip);
 merge();render();
+
+/* Synchronisation automatique avec Firebase Realtime Database */
 (async()=>{try{
- const u=await window.claude?.use('user'),d=await window.claude?.use('db'),id=await u?.id();if(!d||!id)return;
- const c=d.collection('data/users/'+id),snap=await c.get();col=c;
- const remote={};snap.docs.forEach(x=>{const s=JSON.parse(x.data().j);remote[key(s)]=s});
- const local=Object.values(mine).filter(s=>!remote[key(s)]);
- Object.assign(mine,remote);store('carnet',mine);merge();status='Sauvegardé en ligne';
- for(const s of local)await put(s);
- if(view!='go')render()
-}catch(e){}})();
+ const r=await fetch(`${FB_BASE}/carnet.json`);
+ if(!r.ok)throw new Error('HTTP '+r.status);
+ const remote=(await r.json())||{};
+ const localOnly=Object.values(mine).filter(s=>!remote[key(s)]);
+ Object.assign(mine,remote);
+ store('carnet',mine);
+ merge();
+ status='Sauvegardé en ligne';
+ for(const s of localOnly)await put(s);
+
+ const [rm,rr]=await Promise.all([
+  fetch(`${FB_BASE}/modeles.json`),
+  fetch(`${FB_BASE}/repos.json`)
+ ]);
+ if(rm.ok){
+  const mData=await rm.json();
+  if(mData){Object.assign(templates,mData);store('modeles',templates);}
+  else if(Object.keys(templates).length)await pushCloud('modeles',templates);
+ }
+ if(rr.ok){
+  const rData=await rr.json();
+  if(rData){Object.assign(restTimes,rData);store('repos',restTimes);}
+  else if(Object.keys(restTimes).length)await pushCloud('repos',restTimes);
+ }
+ if(view!='go')render();
+}catch(e){
+ status='Enregistré sur ce téléphone';
+ if(view!='go')render();
+}})();
 </script></body></html>
