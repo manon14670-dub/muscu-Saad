@@ -110,6 +110,7 @@ body.has-dock-both main{padding-bottom:215px}
 .wheel-presets button{min-height:34px;padding:4px 10px;font-size:.82rem;border-radius:999px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.chips button{flex:1 0 auto}.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 body.seance .go{box-shadow:0 0 0 1px var(--line)}
+#auto-save-status{margin:2px 0 8px;min-height:1.2em}
 </style></head><body><main id="app"></main><div id="dock"></div><nav id="nav"></nav>
 <script>
 const FB_BASE='https://muscu-saad-default-rtdb.europe-west1.firebasedatabase.app';
@@ -1917,6 +1918,41 @@ function start(v,dateForSession){
 }
 const save=()=>store('brouillon',draft);
 
+/* === Auto-sauvegarde en temps réel vers Firebase === */
+let autoSaveTimer=null;
+function buildSessionFromDraft(){
+ if(!draft)return null;
+ const ex=draft.ex
+  .filter(x=>x.n.trim())
+  .map(x=>({
+   n:name(x.n),
+   note:x.note||'',
+   sets:(x.sets||[])
+    .filter(s=>s[0]!==''||s[1]!=='')
+    .map(([w,r])=>[num(w),r===''?'':num(r)])
+  }))
+  .filter(x=>x.sets.length||x.note);
+ if(!ex.length)return null;
+ const old=draft.edit;
+ const s={d:draft.d||(old?data[old]?.d:today()),t:draft.t,ex};
+ if(draft.bw)s.bw=draft.bw;
+ if(draft.v&&draft.v.trim())s.name=draft.v.trim();
+ return s;
+}
+function scheduleAutoSave(){
+ save();
+ const st=$('auto-save-status');
+ if(st)st.textContent='Sauvegarde en cours…';
+ if(autoSaveTimer)clearTimeout(autoSaveTimer);
+ autoSaveTimer=setTimeout(async()=>{
+  const s=buildSessionFromDraft();
+  if(!s)return;
+  await put(s);
+  const el=$('auto-save-status');
+  if(el)el.textContent='✓ Sauvegardé automatiquement en ligne';
+ },800);
+}
+
 /* Vérification automatique du changement de lundi à minuit */
 let lastWeekChecked=currentWeekId();
 function checkWeekRollover(){
@@ -2151,6 +2187,7 @@ function render(top){
  if(view=='go'){
   h=`<input id="sn" aria-label="Nom de la séance" value="${esc(draft.v)}" style="font:700 2rem 'Barlow Condensed',sans-serif;color:var(--${draft.t})"><p class="m">${draft.edit?'Tu modifies une séance.':'Séance du '+dfr(draft.d||today())}</p>`+
   `<input type="date" id="dd" aria-label="Date de la séance" value="${draft.d||today()}" style="margin-bottom:4px">`+
+  `<p id="auto-save-status" class="m" role="status">Sauvegarde auto activée</p>`+
   `<div id="ex-list">`+
   draft.ex.map((e,i)=>{const p=last(e.n,draft.v,draft.d);const isCol=!!e.col;
    return `<div class="ex-row" data-idx="${i}">`+
@@ -2240,7 +2277,7 @@ const endDrag=()=>{
  if(dropIdx!==null&&dropIdx!==dragIdx&&draft?.ex){
   const [moved]=draft.ex.splice(dragIdx,1);
   draft.ex.splice(dropIdx,0,moved);
-  save();
+  scheduleAutoSave();
   render();
  }
  dragIdx=null;dropIdx=null;
@@ -2250,9 +2287,9 @@ document.addEventListener('pointercancel',endDrag);
 
 document.addEventListener('input',e=>{
  const d=e.target.dataset;
- if(d.k){const x=draft.ex[d.i];d.k=='note'?x.note=e.target.value:d.k=='n'?x.n=e.target.value:x.sets[d.j][d.k]=e.target.value;save();return}
- if(e.target.id=='sn'){draft.v=e.target.value;save()}
- if(e.target.id=='dd'){draft.d=e.target.value;save()}
+ if(d.k){const x=draft.ex[d.i];d.k=='note'?x.note=e.target.value:d.k=='n'?x.n=e.target.value:x.sets[d.j][d.k]=e.target.value;scheduleAutoSave();return}
+ if(e.target.id=='sn'){draft.v=e.target.value;scheduleAutoSave()}
+ if(e.target.id=='dd'){draft.d=e.target.value;scheduleAutoSave()}
  if(e.target.id=='sel-search'){updateExSuggestions(e.target.value)}
 });
 document.addEventListener('focusin',e=>{
@@ -2310,8 +2347,8 @@ document.addEventListener('click',async e=>{
  if(a=='edit'){if(draft){msg='Termine ou abandonne d’abord la séance en cours (onglet Séance).';return render(true)}
   const s=data[v];draft={edit:v,d:s.d,t:s.t,bw:s.bw,v:variant(s),ex:(s.ex||[]).map(x=>({n:x.n,note:com(x.note),col:true,sets:(x.sets||[]).map(([w,r])=>[w?fr(w):'',r!==''?fr(r):''])}))};view='go';save();return render(true)}
  if(a=='toggle'){draft.ex[i].col=!draft.ex[i].col;save();return render()}
- if(a=='up'){const idx=Number(i);if(idx>0){const [m]=draft.ex.splice(idx,1);draft.ex.splice(idx-1,0,m);save();return render()}}
- if(a=='down'){const idx=Number(i);if(idx<draft.ex.length-1){const [m]=draft.ex.splice(idx,1);draft.ex.splice(idx+1,0,m);save();return render()}}
+ if(a=='up'){const idx=Number(i);if(idx>0){const [m]=draft.ex.splice(idx,1);draft.ex.splice(idx-1,0,m);scheduleAutoSave();return render()}}
+ if(a=='down'){const idx=Number(i);if(idx<draft.ex.length-1){const [m]=draft.ex.splice(idx,1);draft.ex.splice(idx+1,0,m);scheduleAutoSave();return render()}}
  if(a=='rm')draft.ex.splice(i,1);
  if(a=='pesee'){const d=$('pd').value,k=num($('pk').value);if(!d||k<30||k>250){msg='Indique une date et un poids en kg.';return render(true)}await put({p:1,d,bw:k});msg='Poids enregistré 💪';return render(true)}
  if(a=='delp'){await put({p:1,d:v,del:1});return render()}
@@ -2321,7 +2358,7 @@ document.addEventListener('click',async e=>{
  if(a=='plus'){const s=draft.ex[i].sets;s.push([s.at(-1)?.[0]||'',''])}
  if(a=='minus')draft.ex[i].sets.pop();
  if(a=='add'){const n=$('new').value.trim();if(n)draft.ex.push({n:name(n),sets:[['',''],['',''],['','']],note:'',col:false})}
- if(a=='drop'){draft=null;stopRestTimer();view='home'}
+ if(a=='drop'){if(autoSaveTimer)clearTimeout(autoSaveTimer);draft=null;stopRestTimer();view='home'}
  if(a=='wheel-open')return openWheel(b.dataset.ex||'',i);
  if(a=='wheel-cancel')return closeWheel();
  if(a=='wheel-preset'){
@@ -2347,9 +2384,10 @@ document.addEventListener('click',async e=>{
  if(a=='timer-add30'){if(timer.active){timer.dur+=30;renderDock()}return}
  if(a=='timer-stop')return stopRestTimer();
  if(a=='end'){
-  const ex=draft.ex.filter(x=>x.n.trim()).map(x=>({n:name(x.n),note:x.note,sets:x.sets.filter(s=>s[1]!==''||draft.edit&&s[0]!=='').map(([w,r])=>[num(w),r===''?'':num(r)])})).filter(x=>x.sets.length||x.note);
-  if(!ex.length){msg='Note au moins les reps d’une série avant de terminer.';return render(true)}
-  const old=draft.edit,s={d:draft.d||(old?data[old].d:today()),t:draft.t,ex};if(draft.bw)s.bw=draft.bw;if(draft.v.trim())s.name=draft.v.trim();
+  if(autoSaveTimer)clearTimeout(autoSaveTimer);
+  const s=buildSessionFromDraft();
+  if(!s){msg='Note au moins une charge ou des reps avant de terminer.';return render(true)}
+  const old=draft.edit;
   if(old&&key(s)!=old){if(data[key(s)]&&!data[key(s)].del){msg='Il existe déjà une séance de ce type à cette date.';return render(true)}await put({...data[old],del:1})}
   const modelName=s.name||variant(s);
   saveTemplate(modelName,s.t,draft.ex.filter(x=>x.n.trim()).map(x=>x.n));
@@ -2361,7 +2399,9 @@ document.addEventListener('click',async e=>{
   if(l.length)msg=`${l.length} séances importées.`;return render()
  }
  if(a=='del'){await put({...data[v],del:1});return render()}
- save();render()
+ if(['plus','minus','rm','add'].includes(a))scheduleAutoSave();
+ else save();
+ render()
 });
 let dot;
 const tip=e=>{if(e.defaultPrevented)return;const c=e.target.closest('[data-tip]');if(!c)return;dot?.setAttribute('stroke','transparent');dot=c;c.setAttribute('stroke','var(--ink)');$('tip').textContent=c.dataset.tip};
